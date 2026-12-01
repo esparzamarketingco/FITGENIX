@@ -13,6 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       signOut={signOut}
       nav={[
         { href: '/admin', label: 'Suscripciones', icon: '◆', exact: true, also: ['/admin/clients'] },
+        { href: '/admin/payments', label: 'Pagos manuales', icon: '✓' },
         { href: '/admin/plans', label: 'Planes y precios', icon: '$' },
         { href: '/admin/audit', label: 'Registro', icon: '▤' },
       ]}

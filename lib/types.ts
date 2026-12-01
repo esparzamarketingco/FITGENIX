@@ -59,7 +59,8 @@ export type Membership = {
   plan_id: string | null;
   plan_rank: number | null;
   features: string[];
-  status: SubscriptionStatus | null;
+  /** Estado de Stripe, o 'manual' (pago fuera de la app vigente) / 'expired' (pago manual vencido). */
+  status: SubscriptionStatus | 'manual' | 'expired' | null;
   has_access: boolean;
   reason: string;
   subscription_id: string | null;
@@ -96,6 +97,37 @@ export type Payment = {
   pm_last4: string | null;
   stripe_created_at: string;
 };
+
+export type ManualMembership = {
+  id: string;
+  user_id: string;
+  plan_id: string;
+  method: 'zelle' | 'cash' | 'other' | 'courtesy';
+  reference: string;
+  amount_cents: number;
+  months: number;
+  starts_at: string;
+  ends_at: string;
+  request_id: string | null;
+  created_at: string;
+  revoked_at: string | null;
+  revoke_reason: string;
+};
+
+export type ManualRequest = {
+  id: string;
+  user_id: string;
+  plan_id: string;
+  amount_cents: number;
+  method: 'zelle' | 'other';
+  reference: string;
+  status: 'pending' | 'approved' | 'rejected' | 'canceled';
+  review_note: string;
+  reviewed_at: string | null;
+  created_at: string;
+};
+
+export const METHOD_LABEL: Record<string, string> = { zelle: 'Zelle', cash: 'Efectivo', other: 'Otro medio', courtesy: 'Cortesía (sin cobro)' };
 
 export function fullName(p: Pick<Profile, 'first_name' | 'last_name'>) {
   return `${p.first_name} ${p.last_name}`.trim() || 'Sin nombre';
