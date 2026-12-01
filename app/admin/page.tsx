@@ -1,0 +1,117 @@
+import Link from 'next/link';
+import { requireAdmin } from '@/lib/auth';
+import { date, money, statusLabel } from '@/lib/billing/format';
+import { revenue } from '@/lib/billing/logic';
+import { fullName, type Profile, type Subscription } from '@/lib/types';
+
+export const metadata = { title: 'SUBSCRIPTION MANAGEMENT' };
+export const dynamic = 'force-dynamic';
+
+type Metrics = {
+  mrr_cents: number; active_subscriptions: number; trialing: number; scheduled_cancellations: number; canceled_in_period: number;
+  new_customers: number; gross_cents: number; refunded_cents: number; fee_cents: number; successful_payments: number;
+  failed_payments: number; customers_past_due: number;
+};
+
+const PAGE = 50;
+
+export default async function AdminHome({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
+  const { supabase } = await requireAdmin();
+  const { q = '', status = 'all', page = '1' } = await searchParams;
+  const pageN = Math.max(1, Number.parseInt(page, 10) || 1);
+
+  // Mes en curso según la hora del este de EE. UU.
+  const now = new Date();
+  const ny = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  const offset = now.getTime() - ny.getTime();
+  const from = new Date(new Date(ny.getFullYear(), ny.getMonth(), 1).getTime() + offset);
+  const to = new Date(new Date(ny.getFullYear(), ny.getMonth() + 1, 1).getTime() + offset);
+  const { data: mData, error: mErr } = await supabase.rpc('admin_billing_metrics', { p_from: from.toISOString(), p_to: to.toISOString() });
+  const m = (mData ?? {}) as Metrics;
+  const rev = revenue({ gross_cents: m.gross_cents ?? 0, refunded_cents: m.refunded_cents ?? 0, fee_cents: m.fee_cents ?? 0 });
+
+  // Búsqueda paginada en el servidor (escala a miles de clientes).
+  const statuses = status === 'pending' ? ['past_due', 'unpaid'] : status === 'all' ? null : [status];
+  let profilesQ = supabase.from('profiles')
+    .select(statuses ? '*, subscriptions!inner(status)' : '*', { count: 'exact' })
+    .eq('role', 'member').order('created_at', { ascending: false });
+  if (statuses) profilesQ = profilesQ.in('subscriptions.status', statuses);
+  const needle = q.trim().replace(/[%,()*]/g, ' ').slice(0, 80);
+  if (needle) profilesQ = profilesQ.or(`email.ilike.%${needle}%,first_name.ilike.%${needle}%,last_name.ilike.%${needle}%`);
+  const { data: people, count } = await profilesQ.range((pageN - 1) * PAGE, pageN * PAGE - 1);
+  const list = (people ?? []) as unknown as Profile[];
+  const { data: subs } = list.length ? await supabase.from('subscriptions').select('*').in('user_id', list.map((p) => p.id)).order('stripe_created_at', { ascending: false }) : { data: [] };
+  const subBy = new Map<string, Subscription>();
+  for (const s of (subs ?? []) as Subscription[]) if (!subBy.has(s.user_id)) subBy.set(s.user_id, s);
+  const { data: plans } = await supabase.from('membership_plans').select('id, name');
+  const planName = new Map((plans ?? []).map((p) => [p.id, p.name]));
+
+  const stats: [string, string, string?][] = [
+    ['MRR', money(m.mrr_cents)],
+    ['Ingresos netos del mes', money(rev.net), `Bruto ${money(rev.gross)} · Reembolsos ${money(rev.refunded)} · Comisiones ${money(rev.fees)}`],
+    ['Suscripciones activas', String(m.active_subscriptions ?? 0), m.trialing ? `${m.trialing} en prueba` : undefined],
+    ['Canceladas este mes', String(m.canceled_in_period ?? 0), m.scheduled_cancellations ? `${m.scheduled_cancellations} programadas al final del ciclo` : undefined],
+    ['Nuevos clientes', String(m.new_customers ?? 0)],
+    ['Pagos exitosos', String(m.successful_payments ?? 0)],
+    ['Pagos fallidos', String(m.failed_payments ?? 0)],
+    ['Con pagos pendientes', String(m.customers_past_due ?? 0)],
+  ];
+  const filters = [['all', 'Todos'], ['active', 'Activos'], ['trialing', 'En prueba'], ['pending', 'Pagos pendientes'], ['canceled', 'Cancelados']];
+  const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE));
+  const qs = (o: Record<string, string>) => `/admin?${new URLSearchParams({ q, status, ...o }).toString()}`;
+
+  return (
+    <div className="stack">
+      <div className="pagehead"><div><p className="eyebrow">Mes en curso</p><h1>SUBSCRIPTION MANAGEMENT</h1></div></div>
+      {mErr && <p className="alert bad">No se pudieron calcular las métricas.</p>}
+      <div className="grid g4">
+        {stats.map(([l, v, sub]) => (
+          <div key={l} className="card stat"><span className="v">{v}</span><span className="l">{l}</span>{sub && <span className="tiny dim">{sub}</span>}</div>
+        ))}
+      </div>
+      <p className="tiny dim">Ingresos calculados con los cargos reales de Stripe del mes (hora del este). Neto = bruto − reembolsos − comisiones de Stripe. El MRR suma las suscripciones activas y con pago atrasado.</p>
+
+      <div className="card stack">
+        <form className="row" role="search">
+          <input className="input grow" style={{ flex: '1 1 240px' }} name="q" defaultValue={q} placeholder="Buscar por nombre o correo…" aria-label="Buscar cliente" />
+          <input type="hidden" name="status" value={status} />
+          <button className="btn">Buscar</button>
+        </form>
+        <div className="tabs" role="tablist">
+          {filters.map(([k, l]) => <Link key={k} role="tab" aria-selected={status === k} className="tab" href={qs({ status: k, page: '1' })}>{l}</Link>)}
+        </div>
+        {list.length === 0 ? <div className="empty">Ningún cliente coincide.</div> : (
+          <div className="table-wrap">
+            <table className="t">
+              <thead><tr><th>Cliente</th><th>Membresía</th><th>Estado</th><th>Renovación</th><th className="r">Precio</th></tr></thead>
+              <tbody>
+                {list.map((p) => {
+                  const s = subBy.get(p.id);
+                  const st = statusLabel(s?.status);
+                  return (
+                    <tr key={p.id}>
+                      <td><Link href={`/admin/clients/${p.id}`} style={{ fontWeight: 700 }}>{fullName(p)}</Link><div className="tiny muted">{p.email}</div></td>
+                      <td>{s?.plan_id ? planName.get(s.plan_id) ?? s.plan_id : '—'}</td>
+                      <td><span className={`chip ${st.tone}`}>{st.label}</span>{p.access_suspended && <span className="chip bad" style={{ marginLeft: 4 }}>Suspendido</span>}</td>
+                      <td>{s && s.status !== 'canceled' ? date(s.current_period_end) : '—'}{s?.cancel_at_period_end ? <div className="tiny muted">no se renovará</div> : null}</td>
+                      <td className="r num">{s ? money(s.amount_cents) : '—'}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {pages > 1 && (
+          <div className="row between small">
+            <span className="muted">Página {pageN} de {pages} · {count} clientes</span>
+            <div className="row">
+              {pageN > 1 && <Link className="btn sm" href={qs({ page: String(pageN - 1) })}>Anterior</Link>}
+              {pageN < pages && <Link className="btn sm" href={qs({ page: String(pageN + 1) })}>Siguiente</Link>}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
