@@ -14,7 +14,7 @@ export default async function DashboardHome() {
       <div className="pagehead"><div><p className="eyebrow">Hola, {profile.first_name || 'atleta'}</p><h1>{m.has_access ? plan?.name ?? 'Tu membresía' : 'Activa tu membresía'}</h1></div></div>
       <MembershipBanner reason={m.reason} graceUntil={m.grace_until} periodEnd={m.current_period_end} cancelAtEnd={m.cancel_at_period_end} planId={m.plan_id} />
       {!m.has_access && (
-        <div className="card gold stack">
+        <div className="card lime stack">
           <p>Tu cuenta está lista. Elige un plan para desbloquear tus funciones premium. Tus datos se conservan aunque no tengas una membresía activa.</p>
           <div className="row"><Link href="/#pricing" className="btn primary">VER PLANES</Link><Link href="/dashboard/membership" className="btn ghost">MY MEMBERSHIP</Link></div>
         </div>
@@ -23,7 +23,7 @@ export default async function DashboardHome() {
         {FEATURES.map((f) => {
           const on = m.has_access && m.features.includes(f.key);
           return (
-            <div key={f.key} className={`card stack-sm${on ? ' gold' : ''}`} style={{ opacity: on ? 1 : 0.55 }}>
+            <div key={f.key} className={`card stack-sm${on ? ' lime' : ''}`} style={{ opacity: on ? 1 : 0.55 }}>
               <span className={`chip ${on ? 'ok' : ''}`} style={{ alignSelf: 'flex-start' }}>{on ? 'Incluido' : 'Bloqueado'}</span>
               <h3>{f.label}</h3>
               <p className="small muted">{on ? 'Disponible con tu plan.' : 'Disponible en un plan superior o con una membresía activa.'}</p>

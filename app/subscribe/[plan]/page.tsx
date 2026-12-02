@@ -28,7 +28,7 @@ export default async function SubscribePage({ params, searchParams }: { params: 
     <main className="authwrap">
       <div className="authcard stack" style={{ maxWidth: 520 }}>
         <div style={{ display: 'flex', justifyContent: 'center' }}><Brand /></div>
-        <div className="card gold stack">
+        <div className="card lime stack">
           <div><p className="eyebrow">Paso 1 de 2 · Confirma tu compra</p><h1 className="display" style={{ fontSize: 32, marginTop: 6 }}>{plan.name}</h1></div>
           {checkout === 'canceled' && <p className="alert info">No se realizó ningún cobro. Puedes intentarlo de nuevo cuando quieras.</p>}
           <dl className="kv">
@@ -66,7 +66,7 @@ async function ManualSubscribe({ plan, name, email, userId, accessEnd, currentPl
     <main className="authwrap">
       <div className="authcard stack" style={{ maxWidth: 560 }}>
         <div style={{ display: 'flex', justifyContent: 'center' }}><Brand /></div>
-        <div className="card gold stack">
+        <div className="card lime stack">
           <div><p className="eyebrow">{renewing ? 'Renueva tu membresía' : 'Activa tu membresía'}</p><h1 className="display" style={{ fontSize: 32, marginTop: 6 }}>{plan.name}</h1></div>
           {renewing && accessEnd && <p className="alert info">Tu acceso actual llega hasta el {date(accessEnd)}. Si pagas otro mes ahora, se suma a esa fecha.</p>}
           <dl className="kv">

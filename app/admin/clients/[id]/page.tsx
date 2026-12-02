@@ -144,7 +144,7 @@ export default async function AdminClient({ params }: { params: Promise<{ id: st
           {(invs ?? []).length === 0 ? <div className="empty">Sin facturas.</div> : (
             <div className="stack-sm">{((invs ?? []) as Invoice[]).map((i) => (
               <div key={i.id} className="row between small"><span>{date(i.stripe_created_at)} · {i.number ?? i.id}</span>
-                <span className="row">{money(i.total)}{i.tax ? <span className="tiny muted">(imp. {money(i.tax)})</span> : null}<span className="chip">{i.status}</span>{i.hosted_invoice_url && <a className="gold-text" href={i.hosted_invoice_url} target="_blank" rel="noreferrer">Ver</a>}</span></div>
+                <span className="row">{money(i.total)}{i.tax ? <span className="tiny muted">(imp. {money(i.tax)})</span> : null}<span className="chip">{i.status}</span>{i.hosted_invoice_url && <a className="lime-text" href={i.hosted_invoice_url} target="_blank" rel="noreferrer">Ver</a>}</span></div>
             ))}</div>
           )}
         </div>

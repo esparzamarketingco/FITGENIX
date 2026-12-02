@@ -132,3 +132,15 @@ export const METHOD_LABEL: Record<string, string> = { zelle: 'Zelle', cash: 'Efe
 export function fullName(p: Pick<Profile, 'first_name' | 'last_name'>) {
   return `${p.first_name} ${p.last_name}`.trim() || 'Sin nombre';
 }
+
+export type Exercise = {
+  id: string; name: string; muscle_group: string; equipment: string; level: 'principiante' | 'intermedio' | 'avanzado';
+  instructions: string; youtube_id: string | null; position: number; active: boolean; created_at: string; updated_at: string;
+};
+export const MUSCLE_GROUPS: { key: string; label: string }[] = [
+  { key: 'pecho', label: 'Pecho' }, { key: 'espalda', label: 'Espalda' }, { key: 'piernas', label: 'Piernas' },
+  { key: 'gluteos', label: 'Glúteos' }, { key: 'hombros', label: 'Hombros' }, { key: 'brazos', label: 'Brazos' },
+  { key: 'core', label: 'Core' }, { key: 'cardio', label: 'Cardio' }, { key: 'movilidad', label: 'Movilidad' },
+];
+export const LEVEL_LABEL: Record<string, string> = { principiante: 'Principiante', intermedio: 'Intermedio', avanzado: 'Avanzado' };
+export function muscleLabel(key: string) { return MUSCLE_GROUPS.find((g) => g.key === key)?.label ?? key; }

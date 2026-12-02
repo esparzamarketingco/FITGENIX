@@ -15,7 +15,7 @@ export function LoginForm({ next }: { next?: string }) {
       <SubmitButton className="btn primary block" pendingText="Entrando…">Iniciar sesión</SubmitButton>
       <div className="row between small">
         <Link href="/recuperar" className="muted">Olvidé mi contraseña</Link>
-        <Link href={next ? `/registro?next=${encodeURIComponent(next)}` : '/registro'} className="gold-text" style={{ fontWeight: 700 }}>Crear cuenta</Link>
+        <Link href={next ? `/registro?next=${encodeURIComponent(next)}` : '/registro'} className="lime-text" style={{ fontWeight: 700 }}>Crear cuenta</Link>
       </div>
     </form>
   );
@@ -36,8 +36,8 @@ export function RegisterForm({ next }: { next?: string }) {
       <label className="field">Confirmar contraseña<input className="input" name="confirm" type="password" autoComplete="new-password" minLength={8} required /></label>
       <FormMessage state={state} />
       <SubmitButton className="btn primary block" pendingText="Creando cuenta…">Crear cuenta</SubmitButton>
-      <p className="small muted">Al crear tu cuenta aceptas los <Link href="/legal/terms" className="gold-text">Términos</Link> y la <Link href="/legal/privacy" className="gold-text">Política de privacidad</Link>.</p>
-      <p className="small">¿Ya tienes cuenta? <Link href={next ? `/login?next=${encodeURIComponent(next)}` : '/login'} className="gold-text" style={{ fontWeight: 700 }}>Inicia sesión</Link></p>
+      <p className="small muted">Al crear tu cuenta aceptas los <Link href="/legal/terms" className="lime-text">Términos</Link> y la <Link href="/legal/privacy" className="lime-text">Política de privacidad</Link>.</p>
+      <p className="small">¿Ya tienes cuenta? <Link href={next ? `/login?next=${encodeURIComponent(next)}` : '/login'} className="lime-text" style={{ fontWeight: 700 }}>Inicia sesión</Link></p>
     </form>
   );
 }

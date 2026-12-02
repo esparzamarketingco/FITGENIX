@@ -5,7 +5,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <main className="authwrap">
       <div className="authcard stack">
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}><Brand /></div>
-        <div className="card gold">{children}</div>
+        <div className="card lime">{children}</div>
       </div>
     </main>
   );
