@@ -1,43 +1,49 @@
+import Link from 'next/link';
 import { DeleteExercise, ExerciseForm } from '@/components/admin/ExerciseEditor';
+import { Muscle3D } from '@/components/plans/Muscle3D';
 import { requireAdmin } from '@/lib/auth';
-import { LEVEL_LABEL, muscleLabel, type Exercise } from '@/lib/types';
-import { youtubeThumb } from '@/lib/youtube';
+import { LEVEL_LABEL, MUSCLE_GROUPS, muscleLabel, type Exercise } from '@/lib/types';
 
 export const metadata = { title: 'Ejercicios' };
 export const dynamic = 'force-dynamic';
 
-export default async function AdminExercisesPage() {
+export default async function AdminExercisesPage({ searchParams }: { searchParams: Promise<{ grupo?: string }> }) {
   const { supabase } = await requireAdmin();
+  const { grupo } = await searchParams;
   const { data } = await supabase.from('exercises').select('*').order('muscle_group').order('position').order('name');
-  const list = (data ?? []) as Exercise[];
-  const withVideo = list.filter((e) => e.youtube_id).length;
+  const all = (data ?? []) as Exercise[];
+  const groups = MUSCLE_GROUPS.filter((g) => all.some((e) => e.muscle_group === g.key));
+  const current = groups.some((g) => g.key === grupo) ? grupo : groups[0]?.key;
+  const list = all.filter((e) => e.muscle_group === current);
+  const hidden = all.filter((e) => !e.active).length;
   return (
     <div className="stack">
       <div className="pagehead">
         <div><p className="eyebrow">Biblioteca</p><h1>Ejercicios</h1></div>
-        <p className="small muted">{list.length} ejercicios · {withVideo} con video</p>
+        <p className="small muted">{all.length} ejercicios{hidden ? ` · ${hidden} ocultos` : ''}</p>
       </div>
-      <p className="small muted">Pega el enlace de YouTube del video que muestra la técnica (watch, youtu.be o shorts). Los miembros con plan activo lo ven dentro de su cuenta; YouTube no recibe nada hasta que le dan play.</p>
+      <p className="small muted">Cada ejercicio muestra en 3D el músculo que trabaja según su grupo muscular. Estos son los ejercicios que eliges al armar la rutina de cada cliente. Si uno ya está en una rutina, ocúltalo en lugar de borrarlo.</p>
       <details className="card lime" open={list.length === 0}>
         <summary style={{ cursor: 'pointer', fontWeight: 700 }}>+ Agregar ejercicio</summary>
         <div style={{ marginTop: 14 }}><ExerciseForm /></div>
       </details>
+      <nav className="tabs" aria-label="Grupo muscular">
+        {groups.map((g) => (
+          <Link key={g.key} href={`/admin/ejercicios?grupo=${g.key}`} className="tab" aria-selected={current === g.key}>
+            {g.label} <span className="dim">({all.filter((e) => e.muscle_group === g.key).length})</span>
+          </Link>
+        ))}
+      </nav>
       <div className="stack-sm">
         {list.map((e) => (
           <details key={e.id} className="card">
             <summary className="row" style={{ cursor: 'pointer', gap: 12, flexWrap: 'nowrap' }}>
-              <span className="video" style={{ display: 'block', width: 96, flex: 'none', borderRadius: 8 }}>
-                {e.youtube_id
-                  // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={youtubeThumb(e.youtube_id)} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  : <span className="video-empty tiny muted" style={{ position: 'absolute', inset: 0 }}>Sin video</span>}
-              </span>
+              <span className="muscle-thumb" style={{ width: 76, height: 82 }}><Muscle3D group={e.muscle_group} size={70} /></span>
               <span className="grow" style={{ minWidth: 0 }}>
                 <b style={{ display: 'block' }}>{e.name}</b>
                 <span className="tiny muted">{muscleLabel(e.muscle_group)} · {LEVEL_LABEL[e.level] ?? e.level}{e.equipment ? ` · ${e.equipment}` : ''}</span>
               </span>
               {!e.active && <span className="chip warn">Oculto</span>}
-              {e.youtube_id ? <span className="chip ok hide-sm">Con video</span> : <span className="chip hide-sm">Sin video</span>}
             </summary>
             <div className="stack" style={{ marginTop: 14 }}>
               <ExerciseForm exercise={e} />

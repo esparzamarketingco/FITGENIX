@@ -193,9 +193,6 @@ table.t tfoot td { font-weight: 800; color: var(--lime-hi); border-top: 1px soli
   animation: float3d 9s ease-in-out infinite; }
 @keyframes float3d { 0%, 100% { transform: rotateY(-16deg) rotateX(8deg) translateY(0); } 50% { transform: rotateY(-6deg) rotateX(3deg) translateY(-12px); } }
 .phone-screen { height: 100%; border-radius: 24px; background: rgba(5, 8, 13, .78); border: 1px solid rgba(255, 255, 255, .08); padding: 16px 14px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
-.phone-screen .pv { border-radius: 14px; aspect-ratio: 16 / 10; position: relative; overflow: hidden;
-  background: radial-gradient(120px 80px at 30% 30%, rgba(198, 255, 26, .35), transparent 70%), radial-gradient(140px 90px at 80% 80%, rgba(45, 212, 191, .3), transparent 70%), var(--panel2);
-  display: grid; place-items: center; }
 .ring { width: 92px; height: 92px; border-radius: 50%; margin: 2px auto 0; display: grid; place-items: center;
   background: conic-gradient(var(--lime) 0 72%, rgba(255, 255, 255, .08) 72% 100%); }
 .ring > span { width: 74px; height: 74px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 20px; }
@@ -296,16 +293,33 @@ table.t tfoot td { font-weight: 800; color: var(--lime-hi); border-top: 1px soli
 .glass.exercise { padding: 12px 12px 18px; gap: 12px; }
 .glass.exercise li::before { content: none; }
 .exercise-name { font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
-.video { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--panel2); border: 1px solid rgba(255, 255, 255, .08); }
-.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.video-play { all: unset; cursor: pointer; position: absolute; inset: 0; display: grid; place-items: center; }
-.video-play img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease, filter .3s ease; filter: saturate(.9) brightness(.85); }
-.video-play:hover img { transform: scale(1.04); filter: none; }
-.video-play:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
-.video-btn { position: relative; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; color: var(--lime-ink); background: var(--lime-grad);
-  box-shadow: 0 10px 30px rgba(198, 255, 26, .35), 0 0 0 6px rgba(198, 255, 26, .18); transition: transform .15s; }
-.video-play:hover .video-btn { transform: scale(1.08); }
-.video-btn svg { margin-left: 3px; }
-.video-yt { position: absolute; right: 8px; bottom: 8px; padding: 4px 8px; border-radius: 8px; background: rgba(5, 8, 13, .72); color: var(--fg-soft); backdrop-filter: blur(6px); }
-.video-yt:hover { color: var(--lime-hi); }
-.video-empty { display: grid; place-items: center; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .03) 0 10px, transparent 10px 20px), var(--panel2); }
+/* Escenario 3D del músculo que se trabaja */
+.muscle-stage { position: relative; display: grid; place-items: center; padding: 14px 8px 6px; border-radius: 14px; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(198, 255, 26, .10), transparent 55%), linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(0, 0, 0, .25));
+  border: 1px solid rgba(255, 255, 255, .08); }
+.muscle-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(180deg, transparent, rgba(5, 8, 13, .35)); pointer-events: none; }
+.muscle-thumb { display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(100% 80% at 50% 0%, rgba(198, 255, 26, .12), transparent 60%), var(--panel2); border: 1px solid var(--line); }
+.ex-row { display: flex; gap: 14px; align-items: flex-start; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); }
+.ex-num { position: absolute; top: -6px; left: -6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font: 800 11px/1 var(--mono); color: var(--lime-ink); background: var(--lime-grad); box-shadow: 0 4px 12px rgba(198, 255, 26, .3); }
+.ex-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+/* Alimento en 3D sobre una base de vidrio */
+.food3d { position: relative; display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 30%;
+  background: radial-gradient(90% 70% at 35% 25%, rgba(255, 255, 255, .14), transparent 60%), linear-gradient(160deg, var(--panel3), var(--panel2));
+  border: 1px solid rgba(255, 255, 255, .09); box-shadow: inset 0 -6px 12px rgba(0, 0, 0, .25), 0 6px 16px rgba(0, 0, 0, .25); }
+.food3d img { display: block; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .45)); }
+.food3d.lg { border-radius: 26%; }
+.builder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 16px; align-items: start; }
+.builder > aside { position: sticky; top: 132px; }
+@media (max-width: 960px) { .builder { grid-template-columns: minmax(0, 1fr); } .builder > aside { position: static; order: -1; } }
+.sticky-bar { position: sticky; top: 8px; z-index: 20; }
+.lib-list { max-height: 520px; overflow-y: auto; padding-right: 4px; }
+.lib-item { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel); }
+.lib-item:hover { border-color: rgba(198, 255, 26, .4); }
+.lib-item:focus-visible { outline: 2px solid var(--lime); outline-offset: 1px; }
+.subnav { display: flex; gap: 6px; flex-wrap: wrap; margin: -6px 0 18px; }
+.subnav a { padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--glass-line); background: var(--glass); }
+.subnav a:hover { color: var(--fg); }
+.subnav a[aria-current="page"] { color: var(--lime-ink); background: var(--lime-grad); border-color: transparent; }
