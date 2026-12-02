@@ -42,12 +42,10 @@ export default async function AdminClient({ params }: { params: Promise<{ id: st
 
   return (
     <div className="stack">
-      <div className="pagehead">
-        <div><Link href="/admin" className="small muted">← Clientes</Link><h1>{fullName(p)}</h1><p className="muted small">{p.email} · cliente desde {date(p.created_at)}</p></div>
-        <div className="row">
-          <span className={`chip ${membership?.has_access ? 'ok' : 'bad'}`}>{membership?.has_access ? 'Con acceso premium' : 'Sin acceso premium'}</span>
-          {p.access_suspended && <span className="chip bad">Suspendido: {p.suspended_reason}</span>}
-        </div>
+      <div className="row">
+        <span className={`chip ${membership?.has_access ? 'ok' : 'bad'}`}>{membership?.has_access ? 'Con acceso premium' : 'Sin acceso premium'}</span>
+        {p.access_suspended && <span className="chip bad">Suspendido: {p.suspended_reason}</span>}
+        {membership?.has_access && <span className="chip lime">{(planList.find((x) => x.id === membership.plan_id)?.name) ?? membership.plan_id}</span>}
       </div>
 
       <div className="grid g2">

@@ -135,12 +135,31 @@ export function fullName(p: Pick<Profile, 'first_name' | 'last_name'>) {
 
 export type Exercise = {
   id: string; name: string; muscle_group: string; equipment: string; level: 'principiante' | 'intermedio' | 'avanzado';
-  instructions: string; youtube_id: string | null; position: number; active: boolean; created_at: string; updated_at: string;
+  instructions: string; position: number; active: boolean; created_at: string; updated_at: string;
 };
 export const MUSCLE_GROUPS: { key: string; label: string }[] = [
-  { key: 'pecho', label: 'Pecho' }, { key: 'espalda', label: 'Espalda' }, { key: 'piernas', label: 'Piernas' },
-  { key: 'gluteos', label: 'Glúteos' }, { key: 'hombros', label: 'Hombros' }, { key: 'brazos', label: 'Brazos' },
-  { key: 'core', label: 'Core' }, { key: 'cardio', label: 'Cardio' }, { key: 'movilidad', label: 'Movilidad' },
+  { key: 'pecho', label: 'Pecho' }, { key: 'espalda', label: 'Espalda' }, { key: 'hombros', label: 'Hombros' },
+  { key: 'biceps', label: 'Bíceps' }, { key: 'triceps', label: 'Tríceps' }, { key: 'brazos', label: 'Brazos' },
+  { key: 'piernas', label: 'Piernas' }, { key: 'cuadriceps', label: 'Cuádriceps' }, { key: 'femoral', label: 'Femoral' },
+  { key: 'gluteos', label: 'Glúteos' }, { key: 'pantorrillas', label: 'Pantorrillas' }, { key: 'core', label: 'Core' },
+  { key: 'cardio', label: 'Cardio' }, { key: 'movilidad', label: 'Movilidad' }, { key: 'cuerpo_completo', label: 'Cuerpo completo' },
 ];
 export const LEVEL_LABEL: Record<string, string> = { principiante: 'Principiante', intermedio: 'Intermedio', avanzado: 'Avanzado' };
 export function muscleLabel(key: string) { return MUSCLE_GROUPS.find((g) => g.key === key)?.label ?? key; }
+
+// ---------- Planes del coach ----------
+export const FOOD_CATEGORIES = ['Proteínas', 'Lácteos', 'Carbohidratos', 'Grasas saludables', 'Legumbres', 'Verduras y fibra', 'Frutas', 'Proteína en polvo', 'Suplementos'] as const;
+export const CARDIO_TYPES = ['Caminadora', 'Bicicleta estática', 'Elíptica', 'Escaladora', 'Caminata al aire libre', 'Correr', 'Saltar la cuerda', 'Bicicleta exterior'] as const;
+export const INTENSITIES = ['Baja', 'Moderada', 'Alta', 'Intervalos'] as const;
+
+export type Food = {
+  id: string; name: string; category: string;
+  kcal: number; protein: number; carbs: number; fat: number; fiber: number;
+  unit_grams: number | null; unit_label: string | null; icon: string | null;
+};
+
+export type MealItemDraft = { food_id: string; quantity: number; comment: string };
+export type MealDraft = { name: string; time: string; comment: string; items: MealItemDraft[] };
+export type RoutineExerciseDraft = { exercise_id: string; sets: number; reps: string; suggested_weight: string; rest: string; comment: string };
+export type CardioDraft = { cardio_type: string; duration_min: number; intensity: string; comment: string };
+export type RoutineDayDraft = { day_number: number; name: string; comment: string; exercises: RoutineExerciseDraft[]; cardio: CardioDraft | null };

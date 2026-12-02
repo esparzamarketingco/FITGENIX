@@ -2,24 +2,22 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanExerciseInput } from '../lib/exercises.ts';
 
-const base = { name: '  Sentadilla   con barra ', muscle_group: 'piernas', level: 'intermedio', equipment: 'Barra', instructions: 'Espalda neutra.', position: '3', active: 'on' };
+const base = { name: '  Sentadilla   con barra ', muscle_group: 'cuadriceps', level: 'intermedio', equipment: 'Barra', instructions: 'Espalda neutra.', position: '3', active: 'on' };
 
-test('ejercicios: limpia y acepta un enlace de YouTube', () => {
-  const r = cleanExerciseInput({ ...base, youtube: 'https://youtu.be/dQw4w9WgXcQ?si=x' });
+test('ejercicios: limpia el nombre y acepta los grupos nuevos', () => {
+  const r = cleanExerciseInput(base);
   assert.equal(r.name, 'Sentadilla con barra');
-  assert.equal(r.youtube_id, 'dQw4w9WgXcQ');
+  assert.equal(r.muscle_group, 'cuadriceps');
   assert.equal(r.position, 3);
   assert.equal(r.active, true);
+  assert.equal('youtube_id' in r, false);
 });
 
-test('ejercicios: sin enlace queda sin video y sin casilla queda oculto', () => {
-  const r = cleanExerciseInput({ ...base, youtube: '', active: undefined });
-  assert.equal(r.youtube_id, null);
-  assert.equal(r.active, false);
+test('ejercicios: sin casilla queda oculto', () => {
+  assert.equal(cleanExerciseInput({ ...base, active: undefined }).active, false);
 });
 
 test('ejercicios: rechaza datos inválidos', () => {
-  assert.throws(() => cleanExerciseInput({ ...base, youtube: 'https://vimeo.com/1' }), /YouTube/);
   assert.throws(() => cleanExerciseInput({ ...base, muscle_group: 'cuello' }), /grupo/);
   assert.throws(() => cleanExerciseInput({ ...base, level: 'experto' }), /nivel/);
   assert.throws(() => cleanExerciseInput({ ...base, name: 'x' }), /nombre/);

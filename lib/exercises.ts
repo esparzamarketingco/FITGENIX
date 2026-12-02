@@ -1,12 +1,11 @@
 /** Validación de los datos de un ejercicio que envía el admin (sin dependencias: se prueba con node --test). */
-import { youtubeId } from './youtube.ts';
 
-export const EXERCISE_GROUPS = ['pecho', 'espalda', 'piernas', 'gluteos', 'hombros', 'brazos', 'core', 'cardio', 'movilidad'] as const;
+export const EXERCISE_GROUPS = ['pecho', 'espalda', 'hombros', 'biceps', 'triceps', 'brazos', 'piernas', 'cuadriceps', 'femoral', 'gluteos', 'pantorrillas', 'core', 'cardio', 'movilidad', 'cuerpo_completo'] as const;
 export const EXERCISE_LEVELS = ['principiante', 'intermedio', 'avanzado'] as const;
 
 export type ExerciseInput = {
   name: string; muscle_group: string; level: string; equipment: string; instructions: string;
-  youtube_id: string | null; position: number; active: boolean;
+  position: number; active: boolean;
 };
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '').trim();
@@ -22,11 +21,8 @@ export function cleanExerciseInput(raw: Record<string, unknown>): ExerciseInput 
   if (equipment.length > 60) throw new Error('El equipo debe tener máximo 60 caracteres.');
   const instructions = str(raw.instructions);
   if (instructions.length > 1500) throw new Error('Las indicaciones deben tener máximo 1500 caracteres.');
-  const link = str(raw.youtube);
-  const youtube_id = link ? youtubeId(link) : null;
-  if (link && !youtube_id) throw new Error('Pega un enlace válido de YouTube (por ejemplo https://youtu.be/… o https://www.youtube.com/watch?v=…).');
   const pos = Number(str(raw.position) || '0');
   if (!Number.isInteger(pos) || pos < 0 || pos > 9999) throw new Error('El orden debe ser un número entero entre 0 y 9999.');
   const active = raw.active === 'on' || raw.active === true || raw.active === 'true';
-  return { name, muscle_group, level, equipment, instructions, youtube_id, position: pos, active };
+  return { name, muscle_group, level, equipment, instructions, position: pos, active };
 }

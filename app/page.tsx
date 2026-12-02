@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { Brand } from '@/components/Brand';
 import { Footer } from '@/components/Footer';
 import { PricingCards } from '@/components/PricingCards';
+import { Food3D } from '@/components/plans/Food3D';
+import { Muscle3D } from '@/components/plans/Muscle3D';
 import { getMembership, getSession, homeFor } from '@/lib/auth';
 import { getPublicPlans } from '@/lib/plans-public';
 import { paymentsMode } from '@/lib/billing/mode';
@@ -38,7 +40,8 @@ export default async function Home() {
                 <Link href="#ejercicios" className="btn xl">Ver cómo funciona</Link>
               </div>
               <div className="hero-badges">
-                <span className="chip lime">▶ Videos de cada ejercicio</span>
+                <span className="chip lime">Músculos en 3D</span>
+                <span className="chip">Plan alimenticio de tu coach</span>
                 <span className="chip">Planes desde STARTER</span>
                 <span className="chip">Sin contratos</span>
               </div>
@@ -51,13 +54,13 @@ export default async function Home() {
                     <span className="chip lime" style={{ height: 22, fontSize: 11 }}>EN CURSO</span>
                   </div>
                   <div className="ring"><span>72%</span></div>
-                  <div className="pv"><span className="video-btn" style={{ width: 46, height: 46 }}><svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span></div>
-                  <div className="mini-row"><span className="lime-text">●</span><div className="grow"><b>Sentadilla con barra</b><div className="tiny muted">4 × 8 · técnica en video</div></div></div>
+                  <div className="muscle-stage" style={{ padding: '8px 4px 2px' }}><Muscle3D group="cuadriceps" size={190} /></div>
+                  <div className="mini-row"><span className="lime-text">●</span><div className="grow"><b>Sentadilla con barra</b><div className="tiny muted">4 × 8 · cuádriceps</div></div></div>
                   <div className="mini-row"><span className="muted">○</span><div className="grow"><b>Hip thrust</b><div className="tiny muted">3 × 12</div></div></div>
                 </div>
               </div>
               <div className="chip3d a"><span className="v">3 planes</span>STARTER · PRO · ELITE</div>
-              <div className="chip3d b"><span className="v">▶ Video</span>técnica paso a paso</div>
+              <div className="chip3d b"><span className="v">3D</span>el músculo que trabajas</div>
             </div>
           </div>
         </section>
@@ -65,13 +68,23 @@ export default async function Home() {
           <div className="container stack" style={{ gap: 24 }}>
             <div style={{ maxWidth: 640 }}>
               <p className="eyebrow">Incluido en todos los planes</p>
-              <h2>Aprende la técnica <span className="lime-text">con video</span></h2>
-              <p className="muted">Cada ejercicio de tu rutina trae un video de YouTube que muestra cómo hacerlo bien, paso a paso. Lo ves desde tu teléfono en el gimnasio.</p>
+              <h2>Mira el músculo que trabajas, <span className="lime-text">en 3D</span></h2>
+              <p className="muted">Tu coach arma tu rutina y tu plan alimenticio. En cada ejercicio ves, de frente y de espalda, el músculo que se trabaja; en cada comida, los alimentos y sus cantidades.</p>
             </div>
             <div className="feature-grid">
-              <div className="glass feature"><span className="ico">▶</span><h3>Video de cada ejercicio</h3><p className="small muted">Toca el video y míralo ahí mismo, sin salir de tu cuenta.</p></div>
-              <div className="glass feature"><span className="ico">◎</span><h3>Por grupo muscular</h3><p className="small muted">Pecho, espalda, piernas, glúteos, hombros, brazos y core.</p></div>
-              <div className="glass feature"><span className="ico">✓</span><h3>Puntos clave</h3><p className="small muted">Indicaciones cortas para cuidar tu postura y evitar lesiones.</p></div>
+              <div className="glass feature">
+                <div className="row" style={{ gap: 8, justifyContent: 'center' }}>
+                  <Muscle3D group="pecho" size={120} /><Muscle3D group="espalda" size={120} />
+                </div>
+                <h3>Músculo en 3D</h3><p className="small muted">Pecho, espalda, hombros, brazos, piernas, glúteos y core: se ilumina el que trabaja cada ejercicio.</p>
+              </div>
+              <div className="glass feature">
+                <div className="row" style={{ gap: 8, justifyContent: 'center' }}>
+                  {[{ name: 'Pollo', icon: '🍗', category: 'Proteínas' }, { name: 'Arroz', icon: '🍚', category: 'Carbohidratos' }, { name: 'Aguacate', icon: '🥑', category: 'Grasas saludables' }, { name: 'Brócoli', icon: '🥦', category: 'Verduras y fibra' }].map((f) => <Food3D key={f.name} food={f} size={58} />)}
+                </div>
+                <h3>Plan alimenticio</h3><p className="small muted">Cada comida con sus alimentos, cantidades, calorías y macros. Incluido en PRO y ELITE.</p>
+              </div>
+              <div className="glass feature"><span className="ico">✓</span><h3>Rutina de tu coach</h3><p className="small muted">Series, repeticiones, peso sugerido y descanso de cada ejercicio, día por día, con indicaciones para cuidar tu postura.</p></div>
             </div>
           </div>
         </section>

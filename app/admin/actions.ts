@@ -296,7 +296,7 @@ export async function saveManualSettings(_: FormState, form: FormData): Promise<
 function exerciseFields(form: FormData) {
   return cleanExerciseInput({
     name: form.get('name'), muscle_group: form.get('muscle_group'), level: form.get('level'), equipment: form.get('equipment'),
-    instructions: form.get('instructions'), youtube: form.get('youtube'), position: form.get('position'), active: form.get('active'),
+    instructions: form.get('instructions'), position: form.get('position'), active: form.get('active'),
   });
 }
 
@@ -337,7 +337,9 @@ export async function deleteExercise(exerciseId: string, _: FormState): Promise<
     const { data: before } = await db.from('exercises').select('*').eq('id', exerciseId).single();
     if (!before) throw new Error('Ejercicio no encontrado.');
     const { error } = await db.from('exercises').delete().eq('id', exerciseId);
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(/foreign key|violates/i.test(error.message)
+      ? 'Este ejercicio está en la rutina de un cliente. Ocúltalo (desmarca "Visible para los miembros") en lugar de borrarlo.'
+      : 'No se pudo eliminar el ejercicio.');
     await audit(user.id, 'exercise.delete', null, { exercise_id: exerciseId, before });
     revalidatePath('/admin/ejercicios'); revalidatePath('/dashboard/ejercicios');
     return { ok: true, message: 'Ejercicio eliminado.' };
