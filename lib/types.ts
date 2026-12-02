@@ -1,0 +1,134 @@
+export type Role = 'admin' | 'member';
+
+export type Profile = {
+  id: string;
+  role: Role;
+  first_name: string;
+  last_name: string;
+  email: string;
+  access_suspended: boolean;
+  suspended_reason: string;
+  created_at: string;
+};
+
+export type SubscriptionStatus =
+  | 'incomplete' | 'incomplete_expired' | 'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid' | 'paused';
+
+export type Plan = {
+  id: string;
+  name: string;
+  tagline: string;
+  benefits: string[];
+  features: string[];
+  amount_cents: number;
+  currency: string;
+  rank: number;
+  recommended: boolean;
+  active: boolean;
+  stripe_product_id: string | null;
+  stripe_price_id: string | null;
+  synced_at: string | null;
+};
+
+export type Subscription = {
+  id: string;
+  user_id: string;
+  stripe_customer_id: string;
+  plan_id: string | null;
+  stripe_price_id: string | null;
+  amount_cents: number | null;
+  currency: string;
+  status: SubscriptionStatus;
+  cancel_at_period_end: boolean;
+  cancel_at: string | null;
+  canceled_at: string | null;
+  ended_at: string | null;
+  trial_end: string | null;
+  started_at: string | null;
+  current_period_start: string | null;
+  current_period_end: string | null;
+  payment_failed_at: string | null;
+  grace_until: string | null;
+  pm_brand: string | null;
+  pm_last4: string | null;
+  pm_exp_month: number | null;
+  pm_exp_year: number | null;
+};
+
+export type Membership = {
+  plan_id: string | null;
+  plan_rank: number | null;
+  features: string[];
+  /** Estado de Stripe, o 'manual' (pago fuera de la app vigente) / 'expired' (pago manual vencido). */
+  status: SubscriptionStatus | 'manual' | 'expired' | null;
+  has_access: boolean;
+  reason: string;
+  subscription_id: string | null;
+  current_period_end: string | null;
+  grace_until: string | null;
+  cancel_at_period_end: boolean;
+};
+
+export type Invoice = {
+  id: string;
+  number: string | null;
+  status: string | null;
+  total: number;
+  tax: number;
+  amount_paid: number;
+  currency: string;
+  hosted_invoice_url: string | null;
+  invoice_pdf: string | null;
+  period_start: string | null;
+  period_end: string | null;
+  paid_at: string | null;
+  stripe_created_at: string;
+};
+
+export type Payment = {
+  id: string;
+  status: 'succeeded' | 'pending' | 'failed';
+  amount: number;
+  amount_refunded: number;
+  fee: number;
+  currency: string;
+  failure_message: string | null;
+  pm_brand: string | null;
+  pm_last4: string | null;
+  stripe_created_at: string;
+};
+
+export type ManualMembership = {
+  id: string;
+  user_id: string;
+  plan_id: string;
+  method: 'zelle' | 'cash' | 'other' | 'courtesy';
+  reference: string;
+  amount_cents: number;
+  months: number;
+  starts_at: string;
+  ends_at: string;
+  request_id: string | null;
+  created_at: string;
+  revoked_at: string | null;
+  revoke_reason: string;
+};
+
+export type ManualRequest = {
+  id: string;
+  user_id: string;
+  plan_id: string;
+  amount_cents: number;
+  method: 'zelle' | 'other';
+  reference: string;
+  status: 'pending' | 'approved' | 'rejected' | 'canceled';
+  review_note: string;
+  reviewed_at: string | null;
+  created_at: string;
+};
+
+export const METHOD_LABEL: Record<string, string> = { zelle: 'Zelle', cash: 'Efectivo', other: 'Otro medio', courtesy: 'Cortesía (sin cobro)' };
+
+export function fullName(p: Pick<Profile, 'first_name' | 'last_name'>) {
+  return `${p.first_name} ${p.last_name}`.trim() || 'Sin nombre';
+}
