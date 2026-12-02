@@ -41,7 +41,7 @@ const DOCS: Record<string, { title: string; body: React.ReactNode }> = {
         <p>Puedes cambiar de plan desde MY MEMBERSHIP. La diferencia se prorratea y se refleja en tu siguiente factura.</p>
         </>)}
         <h2>6. Cancelación y reembolsos</h2>
-        <p>Consulta la <Link href="/legal/cancellation" className="gold-text">Política de cancelación</Link>.</p>
+        <p>Consulta la <Link href="/legal/cancellation" className="lime-text">Política de cancelación</Link>.</p>
         <h2>7. Cambios de precio</h2>
         <p>Si cambiamos el precio de tu plan te avisaremos con al menos <P>30</P> días de anticipación; podrás cancelar antes de que aplique.</p>
         <h2>8. Salud</h2>
@@ -90,7 +90,7 @@ const DOCS: Record<string, { title: string; body: React.ReactNode }> = {
         {MANUAL ? (
           <p>Como no hay cobros automáticos, para cancelar basta con <strong>no enviar el siguiente pago</strong>. No necesitas llamar ni escribir.</p>
         ) : (
-          <p>Cancela en cualquier momento, en línea, desde <Link href="/dashboard/membership" className="gold-text">MY MEMBERSHIP › CANCEL SUBSCRIPTION</Link>. No necesitas llamar ni escribir.</p>
+          <p>Cancela en cualquier momento, en línea, desde <Link href="/dashboard/membership" className="lime-text">MY MEMBERSHIP › CANCEL SUBSCRIPTION</Link>. No necesitas llamar ni escribir.</p>
         )}
         <h2>Qué pasa al cancelar</h2>
         {MANUAL ? (

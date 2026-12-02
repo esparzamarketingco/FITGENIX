@@ -12,6 +12,7 @@ import { date as fmtDate, money } from '@/lib/billing/format';
 import { paymentsMode } from '@/lib/billing/mode';
 import type { Plan } from '@/lib/types';
 import type { FormState } from '@/components/ui';
+import { cleanExerciseInput } from '@/lib/exercises';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -289,4 +290,58 @@ export async function saveManualSettings(_: FormState, form: FormData): Promise<
   await audit(user.id, 'settings.manual_payee', null, { before, after: next });
   revalidatePath('/admin/payments');
   return { ok: true, message: 'Datos de pago guardados. Los clientes los verán al elegir un plan.' };
+}
+
+// ---------------- Biblioteca de ejercicios ----------------
+function exerciseFields(form: FormData) {
+  return cleanExerciseInput({
+    name: form.get('name'), muscle_group: form.get('muscle_group'), level: form.get('level'), equipment: form.get('equipment'),
+    instructions: form.get('instructions'), youtube: form.get('youtube'), position: form.get('position'), active: form.get('active'),
+  });
+}
+
+function dbError(message: string) {
+  return /exercises_name_unique|duplicate key/i.test(message) ? 'Ya existe un ejercicio con ese nombre.' : message;
+}
+
+/** Crea (id vacío) o actualiza un ejercicio. El enlace de YouTube se guarda solo como id de 11 caracteres. */
+export async function saveExercise(exerciseId: string | null, _: FormState, form: FormData): Promise<FormState> {
+  const { user } = await requireAdmin();
+  try {
+    if (exerciseId && !UUID.test(exerciseId)) throw new Error('Ejercicio no válido.');
+    const clean = exerciseFields(form);
+    const db = createAdminClient();
+    if (exerciseId) {
+      const { data: before } = await db.from('exercises').select('*').eq('id', exerciseId).single();
+      if (!before) throw new Error('Ejercicio no encontrado.');
+      const { error } = await db.from('exercises').update({ ...clean, updated_at: new Date().toISOString() }).eq('id', exerciseId);
+      if (error) throw new Error(dbError(error.message));
+      await audit(user.id, 'exercise.update', null, { exercise_id: exerciseId, before, after: clean });
+    } else {
+      const { data: saved, error } = await db.from('exercises').insert(clean).select('id').single();
+      if (error) throw new Error(dbError(error.message));
+      await audit(user.id, 'exercise.create', null, { exercise_id: saved.id, after: clean });
+    }
+    revalidatePath('/admin/ejercicios'); revalidatePath('/dashboard/ejercicios');
+    return { ok: true, message: exerciseId ? 'Ejercicio guardado.' : 'Ejercicio agregado.' };
+  } catch (e) {
+    return { error: msg(e) };
+  }
+}
+
+export async function deleteExercise(exerciseId: string, _: FormState): Promise<FormState> {
+  const { user } = await requireAdmin();
+  try {
+    if (!UUID.test(exerciseId)) throw new Error('Ejercicio no válido.');
+    const db = createAdminClient();
+    const { data: before } = await db.from('exercises').select('*').eq('id', exerciseId).single();
+    if (!before) throw new Error('Ejercicio no encontrado.');
+    const { error } = await db.from('exercises').delete().eq('id', exerciseId);
+    if (error) throw new Error(error.message);
+    await audit(user.id, 'exercise.delete', null, { exercise_id: exerciseId, before });
+    revalidatePath('/admin/ejercicios'); revalidatePath('/dashboard/ejercicios');
+    return { ok: true, message: 'Ejercicio eliminado.' };
+  } catch (e) {
+    return { error: msg(e) };
+  }
 }

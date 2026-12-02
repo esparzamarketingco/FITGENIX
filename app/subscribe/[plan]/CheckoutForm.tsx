@@ -10,7 +10,7 @@ export function CheckoutForm({ planId }: { planId: string }) {
     <form action={action} className="stack">
       <label className="check" style={{ alignItems: 'flex-start' }}>
         <input type="checkbox" name="accept" required style={{ marginTop: 2 }} />
-        <span className="small">Acepto el cobro mensual recurrente, los <Link href="/legal/terms" className="gold-text" target="_blank">Términos de suscripción</Link>, la <Link href="/legal/cancellation" className="gold-text" target="_blank">Política de cancelación</Link> y la <Link href="/legal/privacy" className="gold-text" target="_blank">Política de privacidad</Link>.</span>
+        <span className="small">Acepto el cobro mensual recurrente, los <Link href="/legal/terms" className="lime-text" target="_blank">Términos de suscripción</Link>, la <Link href="/legal/cancellation" className="lime-text" target="_blank">Política de cancelación</Link> y la <Link href="/legal/privacy" className="lime-text" target="_blank">Política de privacidad</Link>.</span>
       </label>
       <FormMessage state={state} />
       <SubmitButton className="btn primary block xl" pendingText="Abriendo pago seguro…">CONTINUAR AL PAGO SEGURO</SubmitButton>

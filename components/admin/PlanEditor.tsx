@@ -8,7 +8,7 @@ import type { Plan } from '@/lib/types';
 export function PlanEditor({ plan, manual = false }: { plan: Plan; manual?: boolean }) {
   const [state, action] = useActionState<FormState, FormData>(savePlan.bind(null, plan.id), null);
   return (
-    <form action={action} className={`card stack${plan.recommended ? ' gold' : ''}`}
+    <form action={action} className={`card stack${plan.recommended ? ' lime' : ''}`}
       onSubmit={(e) => {
         const price = String(new FormData(e.currentTarget).get('price') ?? '');
         if (Math.round(Number(price.replace(/[$,\s]/g, '')) * 100) !== plan.amount_cents

@@ -59,7 +59,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
 
       {showManual && (
         m.reason === 'manual' || m.reason === 'manual_expired' ? (
-          <div className="card gold stack">
+          <div className="card lime stack">
             <div className="card-head" style={{ marginBottom: 0 }}>
               <h2 className="display" style={{ fontSize: 28 }}>{manualPlan?.name ?? 'Membresía'}</h2>
               <span className={`chip ${m.has_access ? 'ok' : 'bad'}`}>{m.has_access ? 'Activa' : 'Vencida'}</span>
@@ -80,7 +80,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
             <p className="tiny dim">No hay cobros automáticos. Para seguir sin interrupciones, envía tu siguiente pago antes de la fecha de vencimiento. Si tu membresía vence, tus datos, fotos e historial se conservan.</p>
           </div>
         ) : !current && (
-          <div className="card gold stack">
+          <div className="card lime stack">
             <h2>Aún no tienes una membresía</h2>
             <p className="muted">Elige STARTER, PRO o ELITE para comenzar.</p>
             <Link href="/#pricing" className="btn primary" style={{ alignSelf: 'flex-start' }}>VER PLANES</Link>
@@ -109,13 +109,13 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
       )}
 
       {showManual ? null : !current ? (
-        <div className="card gold stack">
+        <div className="card lime stack">
           <h2>Aún no tienes una membresía</h2>
           <p className="muted">Elige STARTER, PRO o ELITE para comenzar.</p>
           <Link href="/#pricing" className="btn primary" style={{ alignSelf: 'flex-start' }}>VER PLANES</Link>
         </div>
       ) : (
-        <div className="card gold stack">
+        <div className="card lime stack">
           <div className="card-head" style={{ marginBottom: 0 }}>
             <h2 className="display" style={{ fontSize: 28 }}>{plan?.name ?? 'Membresía'}</h2>
             <span className={`chip ${st.tone}`}>{st.label}{current.cancel_at_period_end && open ? ' · no se renovará' : ''}</span>
@@ -151,7 +151,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
                       <td className="num">{money(p.amount, p.currency)}{p.amount_refunded > 0 && <span className="tiny muted"> · reembolsado {money(p.amount_refunded, p.currency)}</span>}</td>
                       <td><span className={`chip ${p.status === 'succeeded' ? 'ok' : p.status === 'failed' ? 'bad' : 'warn'}`}>{p.status === 'succeeded' ? (p.amount_refunded >= p.amount ? 'Reembolsado' : 'Pagado') : p.status === 'failed' ? 'Rechazado' : 'Pendiente'}</span></td>
                       <td>{cardLabel(p.pm_brand, p.pm_last4) ?? '—'}</td>
-                      <td>{inv?.hosted_invoice_url ? <a href={inv.hosted_invoice_url} target="_blank" rel="noreferrer" className="gold-text">Ver</a> : '—'}</td>
+                      <td>{inv?.hosted_invoice_url ? <a href={inv.hosted_invoice_url} target="_blank" rel="noreferrer" className="lime-text">Ver</a> : '—'}</td>
                     </tr>
                   );
                 })}

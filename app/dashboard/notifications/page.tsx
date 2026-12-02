@@ -17,7 +17,7 @@ export default async function NotificationsPage() {
       {list.length === 0 ? <div className="empty">No tienes avisos.</div> : (
         <div className="stack-sm">
           {list.map((n) => (
-            <div key={n.id} className={`card stack-sm${n.read_at ? '' : ' gold'}`}>
+            <div key={n.id} className={`card stack-sm${n.read_at ? '' : ' lime'}`}>
               <div className="row between"><strong>{n.title}</strong><span className="tiny muted">{date(n.created_at)}</span></div>
               <p className="small muted">{n.body}</p>
             </div>

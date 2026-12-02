@@ -19,7 +19,7 @@ export function ManualPayForm({ planId }: { planId: string }) {
       </label>
       <label className="check" style={{ alignItems: 'flex-start' }}>
         <input type="checkbox" name="accept" required style={{ marginTop: 2 }} />
-        <span className="small">Acepto los <Link href="/legal/terms" className="gold-text" target="_blank">Términos de la membresía</Link>, la <Link href="/legal/cancellation" className="gold-text" target="_blank">Política de cancelación</Link> y la <Link href="/legal/privacy" className="gold-text" target="_blank">Política de privacidad</Link>.</span>
+        <span className="small">Acepto los <Link href="/legal/terms" className="lime-text" target="_blank">Términos de la membresía</Link>, la <Link href="/legal/cancellation" className="lime-text" target="_blank">Política de cancelación</Link> y la <Link href="/legal/privacy" className="lime-text" target="_blank">Política de privacidad</Link>.</span>
       </label>
       <FormMessage state={state} />
       <SubmitButton className="btn primary block xl" pendingText="Enviando aviso…">YA ENVIÉ MI PAGO</SubmitButton>
