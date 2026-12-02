@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ActionForm } from '@/components/admin/ActionForm';
-import { changeMemberPlan, setMemberCancellation, setSuspended } from '@/app/admin/actions';
+import { GrantForm } from '@/components/admin/ManualForms';
+import { changeMemberPlan, grantManualMembership, revokeManualMembership, setMemberCancellation, setSuspended } from '@/app/admin/actions';
 import { requireAdmin } from '@/lib/auth';
 import { cardLabel, date, money, statusLabel } from '@/lib/billing/format';
-import { fullName, type Invoice, type Membership, type Payment, type Plan, type Profile, type Subscription } from '@/lib/types';
+import { fullName, METHOD_LABEL, type ManualMembership, type ManualRequest, type Invoice, type Membership, type Payment, type Plan, type Profile, type Subscription } from '@/lib/types';
 
 export const metadata = { title: 'Cliente' };
 export const dynamic = 'force-dynamic';
@@ -18,7 +19,7 @@ export default async function AdminClient({ params }: { params: Promise<{ id: st
   const { data: prof } = await supabase.from('profiles').select('*').eq('id', id).eq('role', 'member').maybeSingle();
   if (!prof) notFound();
   const p = prof as Profile;
-  const [{ data: subs }, { data: pays }, { data: invs }, { data: events }, { data: plans }, { data: mem }, { data: audit }] = await Promise.all([
+  const [{ data: subs }, { data: pays }, { data: invs }, { data: events }, { data: plans }, { data: mem }, { data: audit }, { data: manualRows }, { data: reqRows }] = await Promise.all([
     supabase.from('subscriptions').select('*').eq('user_id', id).order('stripe_created_at', { ascending: false }),
     supabase.from('payments').select('*').eq('user_id', id).order('stripe_created_at', { ascending: false }).limit(50),
     supabase.from('invoices').select('*').eq('user_id', id).order('stripe_created_at', { ascending: false }).limit(50),
@@ -26,7 +27,12 @@ export default async function AdminClient({ params }: { params: Promise<{ id: st
     supabase.from('membership_plans').select('*').order('rank'),
     supabase.rpc('membership_for', { p_user: id }).maybeSingle(),
     supabase.from('admin_audit_log').select('*').eq('target_user', id).order('created_at', { ascending: false }).limit(50),
+    supabase.from('manual_memberships').select('*').eq('user_id', id).order('created_at', { ascending: false }).limit(50),
+    supabase.from('manual_payment_requests').select('*').eq('user_id', id).order('created_at', { ascending: false }).limit(20),
   ]);
+  const manuals = (manualRows ?? []) as ManualMembership[];
+  const requests = (reqRows ?? []) as ManualRequest[];
+  const pendingReq = requests.find((r) => r.status === 'pending');
   const membership = mem as Membership | null;
   const all = (subs ?? []) as Subscription[];
   const current = all.find((s) => s.id === membership?.subscription_id) ?? all[0];
@@ -46,6 +52,37 @@ export default async function AdminClient({ params }: { params: Promise<{ id: st
 
       <div className="grid g2">
         <div className="card stack">
+          <h2>Pagos manuales (Zelle)</h2>
+          {membership?.reason === 'manual' && <p className="small">Acceso activo con {planName.get(membership.plan_id ?? '') ?? membership.plan_id} hasta el <strong>{date(membership.current_period_end)}</strong>.</p>}
+          {membership?.reason === 'manual_expired' && <p className="small">Venció el <strong>{date(membership.current_period_end)}</strong>.</p>}
+          {pendingReq && <p className="alert info small">Tiene un aviso de pago pendiente ({money(pendingReq.amount_cents)}, ref. {pendingReq.reference || '—'}). <Link href="/admin/payments" style={{ textDecoration: 'underline' }}>Confirmarlo en Pagos manuales</Link></p>}
+          {manuals.length === 0 ? <div className="empty">Sin pagos manuales.</div> : (
+            <div className="stack-sm">{manuals.map((x) => (
+              <div key={x.id} className="stack-sm" style={x.revoked_at ? { opacity: 0.55 } : undefined}>
+                <div className="row between small">
+                  <span><strong>{planName.get(x.plan_id) ?? x.plan_id}</strong> · {x.months} {x.months === 1 ? 'mes' : 'meses'} · {money(x.amount_cents)} · {METHOD_LABEL[x.method]}</span>
+                  <span className="muted">{date(x.starts_at)} – {date(x.ends_at)}</span>
+                </div>
+                {x.reference && <span className="tiny muted">Ref: {x.reference}</span>}
+                {x.revoked_at
+                  ? <span className="tiny"><span className="chip bad">Anulado</span> {x.revoke_reason}</span>
+                  : <details><summary className="tiny muted" style={{ cursor: 'pointer' }}>Anular este periodo</summary>
+                      <ActionForm action={revokeManualMembership.bind(null, x.id, id)} label="Anular periodo" danger confirmText="El cliente pierde los días de este periodo. Úsalo solo si se registró por error o el pago se revirtió. ¿Continuar?" />
+                    </details>}
+              </div>
+            ))}</div>
+          )}
+        </div>
+        <div className="card stack">
+          <h2>Registrar pago recibido</h2>
+          <p className="tiny dim">Para pagos que recibiste sin aviso en la app, o una cortesía. Si el cliente ya tiene el mismo plan vigente, los meses se suman al final.</p>
+          <GrantForm action={grantManualMembership.bind(null, id)} plans={planList.filter((x) => x.active).map((x) => ({ id: x.id, name: x.name, amount_cents: x.amount_cents }))}
+            defaultPlan={membership?.plan_id ?? planList.find((x) => x.recommended)?.id ?? planList[0]?.id ?? ''} label="Registrar pago y activar" />
+        </div>
+      </div>
+
+      <div className="grid g2">
+        {all.length > 0 && <div className="card stack">
           <h2>Membresía</h2>
           {!current ? <div className="empty">Sin suscripción.</div> : (
             <dl className="kv">
@@ -59,7 +96,7 @@ export default async function AdminClient({ params }: { params: Promise<{ id: st
               <dt>Stripe</dt><dd className="mono tiny">{current.id} · {current.stripe_customer_id}</dd>
             </dl>
           )}
-        </div>
+        </div>}
         <div className="card stack">
           <h2>Acciones</h2>
           {open && current && (
@@ -81,12 +118,13 @@ export default async function AdminClient({ params }: { params: Promise<{ id: st
           )}
           {p.access_suspended
             ? <ActionForm action={setSuspended.bind(null, id, false)} label="Restablecer acceso" reasonRequired={false} reasonLabel="Nota (opcional)" />
-            : <ActionForm action={setSuspended.bind(null, id, true)} label="Suspender acceso premium" danger confirmText="Bloquea el acceso premium sin cancelar el cobro en Stripe ni borrar datos. ¿Continuar?" />}
-          <p className="tiny dim">Suspender no cancela la suscripción en Stripe ni borra la cuenta, fotos o historial.</p>
+            : <ActionForm action={setSuspended.bind(null, id, true)} label="Suspender acceso premium" danger confirmText="Bloquea el acceso premium sin borrar datos ni cancelar pagos. ¿Continuar?" />}
+          <p className="tiny dim">Suspender bloquea el acceso premium sin borrar la cuenta, fotos o historial{all.length > 0 ? ' y sin cancelar la suscripción en Stripe' : ''}.</p>
         </div>
       </div>
 
-      <div className="card">
+
+      {(pays ?? []).length > 0 && <div className="card">
         <div className="card-head"><h2>Pagos</h2></div>
         {(pays ?? []).length === 0 ? <div className="empty">Sin pagos.</div> : (
           <div className="table-wrap"><table className="t">
@@ -98,9 +136,9 @@ export default async function AdminClient({ params }: { params: Promise<{ id: st
             ))}</tbody>
           </table></div>
         )}
-      </div>
+      </div>}
 
-      <div className="grid g2">
+      {(all.length > 0 || (invs ?? []).length > 0) && <div className="grid g2">
         <div className="card">
           <div className="card-head"><h2>Facturas</h2></div>
           {(invs ?? []).length === 0 ? <div className="empty">Sin facturas.</div> : (
@@ -122,7 +160,7 @@ export default async function AdminClient({ params }: { params: Promise<{ id: st
           )}
           {(audit ?? []).length > 0 && <><hr className="divider" /><p className="tiny dim">{audit!.length} operaciones administrativas registradas para este cliente.</p></>}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

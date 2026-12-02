@@ -1,6 +1,9 @@
 # FITGENIX
 
-Membresías mensuales de fitness para Estados Unidos (USD), cobradas con tarjeta de crédito o débito a través de **Stripe Billing**.
+Membresías mensuales de fitness para Estados Unidos (USD). Dos formas de cobrar, según `PAYMENTS_MODE`:
+
+- **`manual` (por defecto, la actual):** el cliente paga por **Zelle** u otro medio fuera de la app, avisa que pagó y un administrador lo confirma. Ver [Pagos manuales](#pagos-manuales-zelle).
+- **`stripe`:** suscripción con tarjeta de crédito o débito y renovación automática a través de **Stripe Billing** (todo lo que sigue sobre Stripe).
 
 Stack: Next.js 15 (App Router) + Supabase (Auth, Postgres con Row Level Security) + Stripe (Checkout, Billing, Customer Portal, Tax).
 
@@ -14,7 +17,27 @@ Stack: Next.js 15 (App Router) + Supabase (Auth, Postgres con Row Level Security
 
 Nombre, beneficios, funciones incluidas y precio se editan en **Admin › Planes y precios**. Al guardar se sincronizan con Stripe: un producto por plan y un precio mensual con `lookup_key` `fitgenix_<plan>_monthly`. Como los precios de Stripe no se pueden modificar, un cambio de monto crea un precio nuevo y archiva el anterior; los suscriptores actuales conservan su precio.
 
-## Cómo se concede el acceso
+## Pagos manuales (Zelle)
+
+```
+SUBSCRIBE NOW → (registro/login) → /subscribe/<plan>
+  → ve tus datos de Zelle y el monto → paga en su banco
+  → "YA ENVIÉ MI PAGO" con el nombre del remitente o el número de confirmación  ← esto NO da acceso
+  → Admin › Pagos manuales: revisas en tu banco y pulsas "Confirmar pago y activar"
+      → la base de datos registra el periodo pagado (1 a 12 meses) y calcula el acceso
+      → aviso al cliente en la app (+ correo si está configurado)
+```
+
+- Sin cobros automáticos: cada pago da acceso por los meses registrados. Si el cliente paga antes de vencer, los meses se suman al final del periodo vigente; si sube de plan, el nuevo empieza ese día y gana el plan más alto.
+- El cliente ve un aviso 5 días antes de vencer y al vencer. En Admin › Pagos manuales ves quién vence en 7 días y quién venció en los últimos 30.
+- Desde la ficha del cliente registras pagos recibidos sin aviso (o una cortesía con monto 0) y anulas un periodo registrado por error. Todo queda en el Registro.
+- Solo un administrador puede conceder acceso: la función `grant_manual_membership` solo la ejecuta el servidor y vuelve a verificar que quien confirma sea admin. Los clientes no pueden escribir esas tablas (RLS + `revoke`).
+- Configura una vez tus datos de Zelle (a nombre de, correo o teléfono, instrucciones) en **Admin › Pagos manuales**.
+- Vencer o anular nunca borra la cuenta, las fotos ni el historial.
+
+Para pasar a tarjeta más adelante: configura Stripe (abajo), pon `PAYMENTS_MODE=stripe` y vuelve a publicar. Las membresías manuales vigentes se respetan hasta su fecha.
+
+## Cómo se concede el acceso (modo `stripe`)
 
 ```
 SUBSCRIBE NOW → (registro/login) → /subscribe/<plan> (resumen + aceptación del cobro recurrente)
@@ -58,10 +81,20 @@ MRR, ingresos del mes (bruto, reembolsos, comisiones de Stripe y neto, a partir 
 
 Se crean avisos en la app (una sola vez por evento) para: suscripción confirmada, pago confirmado, renovación próxima (`invoice.upcoming`), pago fallido, tarjeta actualizada, cancelación programada o terminada, y cambio de membresía. Si configuras `RESEND_API_KEY` y `EMAIL_FROM`, también se envían por correo. Stripe puede enviar además sus propios recibos y avisos (ver configuración).
 
-## Puesta en marcha (modo de prueba)
+## Puesta en marcha
+
+### Con pagos manuales (Zelle)
+
+1. **Supabase:** crea un proyecto y aplica `supabase/migrations/` en orden. En Authentication › URL Configuration pon tu dominio como *Site URL* y agrega `https://TU_DOMINIO/auth/callback` a *Redirect URLs*.
+2. **Variables:** copia `.env.example` a `.env.local`; con `PAYMENTS_MODE=manual` no necesitas las de Stripe.
+3. `npm install` y `npm run dev`. Regístrate y hazte administrador (paso 4 de abajo).
+4. Entra a **Admin › Pagos manuales** y guarda tus datos de Zelle.
+5. Con otra cuenta elige un plan, avisa un pago de prueba y confírmalo desde Admin: el plan se activa.
+
+### Con Stripe (modo de prueba)
 
 1. **Supabase:** crea un proyecto, aplica `supabase/migrations/` en orden (SQL Editor o `supabase db push`). En Authentication › URL Configuration pon tu dominio como *Site URL* y agrega `https://TU_DOMINIO/auth/callback` a *Redirect URLs*.
-2. **Variables:** copia `.env.example` a `.env.local` y complétalas con las claves de **prueba** (`sk_test_…`).
+2. **Variables:** copia `.env.example` a `.env.local`, pon `PAYMENTS_MODE=stripe` y completa las claves de **prueba** (`sk_test_…`).
 3. `npm install` y `npm run dev`.
 4. Regístrate en `/registro` y conviértete en administrador desde el SQL Editor:
    ```sql
@@ -87,7 +120,7 @@ Repite los pasos de Stripe en modo **live**, cambia a `sk_live_…` y el `whsec_
 
 ```bash
 npm test          # reglas de acceso, gracia, cambios de suscripción, ingresos y validación de planes
-npm run test:db   # aplica las migraciones en un Postgres 16 local y prueba RLS, estados y métricas
+npm run test:db   # aplica las migraciones en un Postgres 16 local y prueba RLS, estados, pagos manuales y métricas
 npm run typecheck
 npm run build
 ```

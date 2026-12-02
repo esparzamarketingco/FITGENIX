@@ -8,6 +8,8 @@ import { cleanPlanInput } from '@/lib/billing/logic';
 import { FEATURE_KEYS } from '@/lib/billing/plans';
 import { syncSubscription } from '@/lib/billing/sync';
 import { notify } from '@/lib/notify';
+import { date as fmtDate, money } from '@/lib/billing/format';
+import { paymentsMode } from '@/lib/billing/mode';
 import type { Plan } from '@/lib/types';
 import type { FormState } from '@/components/ui';
 
@@ -40,6 +42,10 @@ export async function savePlan(planId: string, _: FormState, form: FormData): Pr
     const { data: saved, error } = await db.from('membership_plans').update(clean).eq('id', planId).select('*').single();
     if (error) throw new Error(error.message);
     await audit(user.id, 'plan.update', null, { plan_id: planId, before: pick(before as Plan), after: pick(saved as Plan) });
+    if (paymentsMode() === 'manual') {
+      revalidatePath('/admin/plans'); revalidatePath('/');
+      return { ok: true, message: 'Guardado. Los nuevos pagos usarán este precio; lo ya pagado no cambia.' };
+    }
     const stripe = getStripe();
     const synced = await syncPlanToStripe(db, stripe, saved as Plan);
     const { data: all } = await db.from('membership_plans').select('*').order('rank');
@@ -165,4 +171,122 @@ export async function setSuspended(userId: string, suspended: boolean, _: FormSt
   await notify(db, userId, suspended ? 'access_suspended' : 'access_restored', `${suspended ? 'suspend' : 'restore'}:${userId}:${Date.now()}`);
   revalidatePath(`/admin/clients/${userId}`);
   return { ok: true, message: suspended ? 'Acceso suspendido.' : 'Acceso restablecido.' };
+}
+
+// ---------------- Pagos manuales (Zelle) ----------------
+const METHODS = ['zelle', 'cash', 'other', 'courtesy'] as const;
+
+function parseGrant(form: FormData) {
+  const months = Number(form.get('months'));
+  if (!Number.isInteger(months) || months < 1 || months > 12) throw new Error('Los meses deben ser de 1 a 12.');
+  const rawAmount = String(form.get('amount') ?? '').trim().replace(/[$,\s]/g, '');
+  if (!/^\d{1,6}(\.\d{1,2})?$/.test(rawAmount)) throw new Error('Escribe el monto recibido en dólares, por ejemplo 39.99 (0 si es cortesía).');
+  const amount = Math.round(Number(rawAmount) * 100);
+  const m = String(form.get('method') ?? 'zelle');
+  const method = (METHODS as readonly string[]).includes(m) ? m : 'zelle';
+  if (method === 'courtesy' && amount !== 0) throw new Error('Una cortesía va con monto 0.');
+  if (method !== 'courtesy' && amount === 0) throw new Error('Si no hubo pago, elige "Cortesía".');
+  const reference = String(form.get('reference') ?? '').trim().slice(0, 200);
+  const planId = String(form.get('plan_id') ?? '');
+  return { months, amount, method, reference, planId };
+}
+
+async function grantAndNotify(actorId: string, userId: string, g: ReturnType<typeof parseGrant>, requestId: string | null) {
+  const db = createAdminClient();
+  const { data, error } = await db.rpc('grant_manual_membership', {
+    p_actor: actorId, p_user: userId, p_plan: g.planId, p_months: g.months, p_method: g.method,
+    p_reference: g.reference, p_amount: g.amount, p_request: requestId,
+  }).single();
+  if (error || !data) throw new Error(error?.message ?? 'No se pudo registrar el pago.');
+  const row = data as { id: string; ends_at: string };
+  await audit(actorId, 'member.manual_payment', userId, { membership: row.id, request: requestId, plan: g.planId, months: g.months, amount_cents: g.amount, method: g.method, reference: g.reference });
+  const { data: plan } = await db.from('membership_plans').select('name').eq('id', g.planId).single();
+  const { data: end } = await db.rpc('manual_access_end', { p_user: userId, p_plan: g.planId });
+  await notify(db, userId, 'manual_payment_confirmed', `manual_paid:${row.id}`, {
+    plan: plan?.name, amount: g.amount ? money(g.amount) : undefined, date: fmtDate((end as string | null) ?? row.ends_at),
+  }).catch((e) => console.error('[manual] aviso', e instanceof Error ? e.message : e));
+  return row;
+}
+
+/** Confirma un aviso de pago del cliente después de verlo en el banco. Activa o extiende su membresía. */
+export async function confirmManualRequest(requestId: string, _: FormState, form: FormData): Promise<FormState> {
+  const { user } = await requireAdmin();
+  if (!UUID.test(requestId)) return { error: 'Aviso inválido.' };
+  let userId = '';
+  try {
+    const db = createAdminClient();
+    const { data: req } = await db.from('manual_payment_requests').select('user_id, status').eq('id', requestId).single();
+    if (!req) throw new Error('Aviso no encontrado.');
+    userId = req.user_id;
+    await grantAndNotify(user.id, req.user_id, parseGrant(form), requestId);
+  } catch (e) {
+    return { error: msg(e) };
+  }
+  revalidatePath('/admin/payments'); revalidatePath(`/admin/clients/${userId}`); revalidatePath('/admin');
+  return { ok: true, message: 'Pago confirmado. La membresía quedó activa y el cliente recibió el aviso.' };
+}
+
+export async function rejectManualRequest(requestId: string, _: FormState, form: FormData): Promise<FormState> {
+  const { user } = await requireAdmin();
+  if (!UUID.test(requestId)) return { error: 'Aviso inválido.' };
+  const reason = String(form.get('reason') ?? '').trim().slice(0, 300);
+  if (!reason) return { error: 'Escribe el motivo (el cliente lo verá).' };
+  const db = createAdminClient();
+  const { data: req } = await db.from('manual_payment_requests')
+    .update({ status: 'rejected', review_note: reason, reviewed_by: user.id, reviewed_at: new Date().toISOString() })
+    .eq('id', requestId).eq('status', 'pending').select('user_id, plan_id').maybeSingle();
+  if (!req) return { error: 'Ese aviso ya fue revisado.' };
+  await audit(user.id, 'member.manual_reject', req.user_id, { request: requestId, reason });
+  const { data: plan } = await db.from('membership_plans').select('name').eq('id', req.plan_id).single();
+  await notify(db, req.user_id, 'manual_request_rejected', `manual_rej:${requestId}`, { plan: plan?.name, note: reason }).catch(() => {});
+  revalidatePath('/admin/payments'); revalidatePath(`/admin/clients/${req.user_id}`);
+  return { ok: true, message: 'Aviso rechazado. El cliente recibió el motivo.' };
+}
+
+/** Registra un pago recibido sin aviso previo (o una cortesía) directamente desde la ficha del cliente. */
+export async function grantManualMembership(userId: string, _: FormState, form: FormData): Promise<FormState> {
+  const { user } = await requireAdmin();
+  if (!UUID.test(userId)) return { error: 'Cliente inválido.' };
+  try {
+    await grantAndNotify(user.id, userId, parseGrant(form), null);
+  } catch (e) {
+    return { error: msg(e) };
+  }
+  revalidatePath(`/admin/clients/${userId}`); revalidatePath('/admin/payments'); revalidatePath('/admin');
+  return { ok: true, message: 'Pago registrado. La membresía quedó activa y el cliente recibió el aviso.' };
+}
+
+/** Anula un periodo registrado por error (no borra nada: queda marcado y en el registro). */
+export async function revokeManualMembership(membershipId: string, userId: string, _: FormState, form: FormData): Promise<FormState> {
+  const { user } = await requireAdmin();
+  if (!UUID.test(membershipId) || !UUID.test(userId)) return { error: 'Registro inválido.' };
+  const reason = String(form.get('reason') ?? '').trim().slice(0, 300);
+  if (!reason) return { error: 'Escribe el motivo (queda en el registro).' };
+  const db = createAdminClient();
+  const { data: row } = await db.from('manual_memberships')
+    .update({ revoked_at: new Date().toISOString(), revoked_by: user.id, revoke_reason: reason })
+    .eq('id', membershipId).eq('user_id', userId).is('revoked_at', null).select('plan_id').maybeSingle();
+  if (!row) return { error: 'Ese periodo ya estaba anulado.' };
+  await audit(user.id, 'member.manual_revoke', userId, { membership: membershipId, reason });
+  const { data: plan } = await db.from('membership_plans').select('name').eq('id', row.plan_id).single();
+  await notify(db, userId, 'manual_access_revoked', `manual_rev:${membershipId}`, { plan: plan?.name, note: reason }).catch(() => {});
+  revalidatePath(`/admin/clients/${userId}`); revalidatePath('/admin/payments');
+  return { ok: true, message: 'Periodo anulado.' };
+}
+
+export async function saveManualSettings(_: FormState, form: FormData): Promise<FormState> {
+  const { user } = await requireAdmin();
+  const next = {
+    manual_payee_name: String(form.get('manual_payee_name') ?? '').trim().slice(0, 100),
+    manual_payee_contact: String(form.get('manual_payee_contact') ?? '').trim().slice(0, 100),
+    manual_instructions: String(form.get('manual_instructions') ?? '').trim().slice(0, 1000),
+  };
+  if (!next.manual_payee_contact) return { error: 'Escribe el correo o teléfono registrado en Zelle.' };
+  const db = createAdminClient();
+  const { data: before } = await db.from('billing_settings').select('manual_payee_name, manual_payee_contact, manual_instructions').eq('id', true).single();
+  const { error } = await db.from('billing_settings').update({ ...next, updated_by: user.id, updated_at: new Date().toISOString() }).eq('id', true);
+  if (error) return { error: 'No se pudo guardar.' };
+  await audit(user.id, 'settings.manual_payee', null, { before, after: next });
+  revalidatePath('/admin/payments');
+  return { ok: true, message: 'Datos de pago guardados. Los clientes los verán al elegir un plan.' };
 }

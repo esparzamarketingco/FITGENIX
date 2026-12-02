@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import type Stripe from 'stripe';
 import { requireUser } from '@/lib/auth';
 import { billingFlags, getStripe } from '@/lib/stripe';
+import { paymentsMode } from '@/lib/billing/mode';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { SITE_URL } from '@/lib/supabase/env';
 import { fullName, type Plan, type Profile } from '@/lib/types';
@@ -32,6 +33,7 @@ const OPEN_STATUSES = ['active', 'trialing', 'past_due', 'unpaid', 'incomplete',
 
 export async function startCheckout(planId: string, _: FormState, form: FormData): Promise<FormState> {
   const { profile } = await requireUser(`/subscribe/${planId}`);
+  if (paymentsMode() !== 'stripe') return { error: 'El pago con tarjeta no está habilitado por ahora.' };
   if (profile.role === 'admin') return { error: 'Las cuentas de administrador no se suscriben.' };
   if (profile.access_suspended) return { error: 'Tu cuenta está suspendida. Escríbenos para revisarla.' };
   if (form.get('accept') !== 'on') return { error: 'Para continuar acepta el cobro recurrente y los términos de suscripción.' };
@@ -90,6 +92,7 @@ export type PortalFlow = 'home' | 'payment_method_update' | 'subscription_update
 export async function openPortal(flow: PortalFlow) {
   const { profile } = await requireUser('/dashboard/membership');
   const db = createAdminClient();
+  // El portal también sirve para clientes que ya tenían tarjeta aunque hoy se cobre de forma manual.
   const { data: cust } = await db.from('billing_customers').select('stripe_customer_id').eq('user_id', profile.id).maybeSingle();
   if (!cust) redirect('/#pricing');
   const { data: sub } = await db.from('subscriptions').select('id, status').eq('user_id', profile.id)

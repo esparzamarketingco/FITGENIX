@@ -12,7 +12,7 @@ export default async function DashboardHome() {
   return (
     <div className="stack">
       <div className="pagehead"><div><p className="eyebrow">Hola, {profile.first_name || 'atleta'}</p><h1>{m.has_access ? plan?.name ?? 'Tu membresía' : 'Activa tu membresía'}</h1></div></div>
-      <MembershipBanner reason={m.reason} graceUntil={m.grace_until} periodEnd={m.current_period_end} cancelAtEnd={m.cancel_at_period_end} />
+      <MembershipBanner reason={m.reason} graceUntil={m.grace_until} periodEnd={m.current_period_end} cancelAtEnd={m.cancel_at_period_end} planId={m.plan_id} />
       {!m.has_access && (
         <div className="card gold stack">
           <p>Tu cuenta está lista. Elige un plan para desbloquear tus funciones premium. Tus datos se conservan aunque no tengas una membresía activa.</p>

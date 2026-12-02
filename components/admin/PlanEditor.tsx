@@ -5,18 +5,18 @@ import { FEATURES } from '@/lib/billing/plans';
 import { FormMessage, SubmitButton, type FormState } from '@/components/ui';
 import type { Plan } from '@/lib/types';
 
-export function PlanEditor({ plan }: { plan: Plan }) {
+export function PlanEditor({ plan, manual = false }: { plan: Plan; manual?: boolean }) {
   const [state, action] = useActionState<FormState, FormData>(savePlan.bind(null, plan.id), null);
   return (
     <form action={action} className={`card stack${plan.recommended ? ' gold' : ''}`}
       onSubmit={(e) => {
         const price = String(new FormData(e.currentTarget).get('price') ?? '');
         if (Math.round(Number(price.replace(/[$,\s]/g, '')) * 100) !== plan.amount_cents
-          && !confirm('Cambiar el precio crea un precio nuevo en Stripe. Los suscriptores actuales conservan su precio; los nuevos pagarán el nuevo. ¿Continuar?')) e.preventDefault();
+          && !confirm(manual ? 'El nuevo precio aplica a los próximos pagos; lo ya pagado no cambia. ¿Continuar?' : 'Cambiar el precio crea un precio nuevo en Stripe. Los suscriptores actuales conservan su precio; los nuevos pagarán el nuevo. ¿Continuar?')) e.preventDefault();
       }}>
       <div className="card-head" style={{ marginBottom: 0 }}>
         <h2 className="mono tiny">{plan.id.toUpperCase()}</h2>
-        <span className={`chip ${plan.stripe_price_id ? 'ok' : 'warn'}`}>{plan.stripe_price_id ? 'Sincronizado con Stripe' : 'Sin sincronizar'}</span>
+        {!manual && <span className={`chip ${plan.stripe_price_id ? 'ok' : 'warn'}`}>{plan.stripe_price_id ? 'Sincronizado con Stripe' : 'Sin sincronizar'}</span>}
       </div>
       <label className="field">Nombre<input className="input" name="name" defaultValue={plan.name} maxLength={60} required /></label>
       <label className="field">Descripción corta<input className="input" name="tagline" defaultValue={plan.tagline} maxLength={200} /></label>
@@ -32,9 +32,9 @@ export function PlanEditor({ plan }: { plan: Plan }) {
         <label className="check"><input type="checkbox" name="recommended" defaultChecked={plan.recommended} />Recomendado</label>
         <label className="check"><input type="checkbox" name="active" defaultChecked={plan.active} />A la venta</label>
       </div>
-      {plan.stripe_price_id && <p className="tiny dim mono">{plan.stripe_product_id} · {plan.stripe_price_id}</p>}
+      {!manual && plan.stripe_price_id && <p className="tiny dim mono">{plan.stripe_product_id} · {plan.stripe_price_id}</p>}
       <FormMessage state={state} />
-      <SubmitButton pendingText="Guardando y sincronizando…">Guardar y sincronizar con Stripe</SubmitButton>
+      <SubmitButton pendingText="Guardando…">{manual ? 'Guardar plan' : 'Guardar y sincronizar con Stripe'}</SubmitButton>
     </form>
   );
 }

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { money } from '@/lib/billing/format';
 import type { Plan } from '@/lib/types';
 
-export function PricingCards({ plans, signedIn, currentPlan }: { plans: Plan[]; signedIn: boolean; currentPlan?: string | null }) {
+export function PricingCards({ plans, signedIn, currentPlan, manual = false }: { plans: Plan[]; signedIn: boolean; currentPlan?: string | null; manual?: boolean }) {
   if (!plans.length) return <div className="empty">Los planes estarán disponibles muy pronto.</div>;
   return (
     <div className="plans">
@@ -25,11 +25,19 @@ export function PricingCards({ plans, signedIn, currentPlan }: { plans: Plan[]; 
               ) : (
                 <Link href={href} className={`btn block xl ${p.recommended ? 'primary' : ''}`}>SUBSCRIBE NOW</Link>
               )}
+              {manual ? (
+              <p className="fine">
+                <strong>Pago mensual por Zelle:</strong> {money(p.amount_cents)} USD por mes. Sin cobros automáticos ni contratos: tu acceso dura el mes pagado y lo renuevas con el siguiente pago.
+                Tus datos se conservan aunque tu membresía venza.{' '}
+                <Link href="/legal/terms">Términos de la membresía</Link> · <Link href="/legal/cancellation">Política de cancelación</Link>
+              </p>
+              ) : (
               <p className="fine">
                 <strong>Renovación automática:</strong> se cobra {money(p.amount_cents)} USD cada mes, más impuestos aplicables, con tarjeta de crédito o débito hasta que canceles.
                 Cancela cuando quieras y conserva el acceso hasta el final del periodo pagado. Sin reembolsos parciales.{' '}
                 <Link href="/legal/terms">Términos de suscripción</Link> · <Link href="/legal/cancellation">Política de cancelación</Link>
               </p>
+              )}
             </div>
           </article>
         );
