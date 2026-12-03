@@ -55,7 +55,7 @@ select public.save_meal_plan('00000000-0000-4000-b000-00000000000b', 'Definició
 select pg_temp.ok((select count(*) from public.meal_plans where client_id = '00000000-0000-4000-b000-00000000000b') = 1, 'un solo plan por cliente');
 select pg_temp.ok((select count(*) from public.meals m join public.meal_plans p on p.id = m.plan_id where p.client_id = '00000000-0000-4000-b000-00000000000b') = 1, 'al guardar de nuevo reemplaza las comidas');
 
--- Plan y rutina para el cliente STARTER (no tiene nutrición en su plan).
+-- Plan y rutina para el cliente STARTER.
 select public.save_meal_plan('00000000-0000-4000-b000-00000000000c', '', '', '[]'::jsonb);
 select public.save_routine('00000000-0000-4000-b000-00000000000c', 2, '', '[]'::jsonb);
 select public.publish_plans('00000000-0000-4000-b000-00000000000c', true, true);
@@ -108,11 +108,11 @@ select pg_temp.ok((select count(*) from public.meal_plans) = 0, 'otro cliente no
 select pg_temp.ok((select count(*) from public.routine_days) = 0, 'otro cliente no ve rutinas ajenas');
 select pg_temp.ok((select count(*) from public.exercises where name = 'Plancha abdominal') = 0, 'otro cliente no ve el ejercicio oculto');
 
--- STARTER: ve su rutina, pero no el plan alimenticio (nutrición es de PRO en adelante).
+-- STARTER: desde el 3 dic 2026 el plan alimenticio va en todos los planes, así que ve su rutina y su plan.
 select pg_temp.as_user('00000000-0000-4000-b000-00000000000c');
 select pg_temp.ok((select count(*) from public.routines) = 1, 'STARTER ve su rutina');
-select pg_temp.ok((select count(*) from public.meal_plans) = 0, 'STARTER no ve el plan alimenticio');
-select pg_temp.ok((select count(*) from public.foods) = 0, 'STARTER no ve la biblioteca de alimentos');
+select pg_temp.ok((select count(*) from public.meal_plans) = 1, 'STARTER ve su plan alimenticio');
+select pg_temp.ok((select count(*) from public.foods) > 0, 'STARTER ve la biblioteca de alimentos');
 reset role; select pg_temp.as_user(null);
 
 -- Anónimo: sin acceso.

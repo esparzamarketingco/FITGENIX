@@ -198,6 +198,12 @@ table.t tfoot td { font-weight: 800; color: var(--lime-hi); border-top: 1px soli
 .ring > span { width: 74px; height: 74px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 20px; }
 .mini-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); font-size: 12px; }
 .mini-row b { font-weight: 700; font-size: 12.5px; }
+.phone-macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.phone-macros > div { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); }
+.phone-macros b { font-family: var(--display); font-size: 15px; font-weight: 800; }
+.phone-macros span { font-size: 10.5px; color: var(--fg-soft); }
+.meal-mini { display: flex; flex-direction: column; gap: 6px; padding: 9px 10px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); font-size: 12px; }
+.meal-mini b { font-weight: 700; font-size: 12.5px; }
 .chip3d { position: absolute; padding: 10px 14px; border-radius: 14px; font-size: 12px; font-weight: 700;
   background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04)); border: 1px solid rgba(255, 255, 255, .2);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 16px 36px rgba(0, 0, 0, .45); animation: bob 6s ease-in-out infinite; }

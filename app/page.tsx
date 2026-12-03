@@ -8,6 +8,16 @@ import { getMembership, getSession, homeFor } from '@/lib/auth';
 import { getPublicPlans } from '@/lib/plans-public';
 import { paymentsMode } from '@/lib/billing/mode';
 
+// Ejemplo ilustrativo del plan alimenticio que ve el cliente en su app (solo para la portada).
+const DEMO_MEALS = [
+  { name: 'Desayuno', time: '7:30', kcal: 550, detail: '3 huevos · 60 g de avena · 1 plátano',
+    foods: [{ name: 'Huevo', icon: '🥚', category: 'Proteínas' }, { name: 'Avena', icon: '🥣', category: 'Carbohidratos' }, { name: 'Plátano', icon: '🍌', category: 'Frutas' }] },
+  { name: 'Comida', time: '14:00', kcal: 650, detail: '180 g de pollo · 150 g de arroz · brócoli · ½ aguacate',
+    foods: [{ name: 'Pollo', icon: '🍗', category: 'Proteínas' }, { name: 'Arroz', icon: '🍚', category: 'Carbohidratos' }, { name: 'Brócoli', icon: '🥦', category: 'Verduras y fibra' }, { name: 'Aguacate', icon: '🥑', category: 'Grasas saludables' }] },
+  { name: 'Cena', time: '20:00', kcal: 500, detail: '150 g de salmón · 200 g de camote · ensalada',
+    foods: [{ name: 'Salmón', icon: '🐟', category: 'Proteínas' }, { name: 'Camote', icon: '🍠', category: 'Carbohidratos' }, { name: 'Lechuga', icon: '🥬', category: 'Verduras y fibra' }] },
+];
+
 export default async function Home() {
   const [{ user, profile }, plans] = await Promise.all([getSession(), getPublicPlans()]);
   const membership = user ? await getMembership(user.id) : null;
@@ -40,28 +50,28 @@ export default async function Home() {
                 <Link href="#pricing" className="btn primary xl">VER PLANES</Link>
                 <Link href="#ejercicios" className="btn xl">Ver cómo funciona</Link>
               </div>
-              <div className="hero-badges">
-                <span className="chip lime">Músculos en 3D</span>
-                <span className="chip">Plan alimenticio de tu coach</span>
-                <span className="chip">Planes desde STARTER</span>
-                <span className="chip">Sin contratos</span>
-              </div>
             </div>
             <div className="stage" aria-hidden>
               <div className="phone">
                 <div className="phone-screen">
-                  <div className="row" style={{ justifyContent: 'space-between' }}>
-                    <span className="tiny muted mono">HOY · PIERNAS</span>
-                    <span className="chip lime" style={{ height: 22, fontSize: 11 }}>EN CURSO</span>
+                  <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+                    <span className="tiny muted mono">MI PLAN DE HOY</span>
+                    <span className="chip lime" style={{ height: 22, fontSize: 11 }}>1,700 kcal</span>
                   </div>
-                  <div className="ring"><span>72%</span></div>
-                  <div className="muscle-stage" style={{ padding: '8px 4px 2px' }}><Muscle3D group="cuadriceps" size={190} /></div>
-                  <div className="mini-row"><span className="lime-text">●</span><div className="grow"><b>Sentadilla con barra</b><div className="tiny muted">4 × 8 · cuádriceps</div></div></div>
-                  <div className="mini-row"><span className="muted">○</span><div className="grow"><b>Hip thrust</b><div className="tiny muted">3 × 12</div></div></div>
+                  <div className="phone-macros">
+                    <div><b className="lime-text">127 g</b><span>Proteína</span></div>
+                    <div><b>166 g</b><span>Carbos</span></div>
+                    <div><b>57 g</b><span>Grasas</span></div>
+                  </div>
+                  {DEMO_MEALS.map((m) => (
+                    <div key={m.name} className="meal-mini">
+                      <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><b>{m.name}</b><span className="tiny muted mono">{m.time} · {m.kcal} kcal</span></div>
+                      <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>{m.foods.map((f) => <Food3D key={f.name} food={f} size={36} />)}</div>
+                      <div className="tiny muted">{m.detail}</div>
+                    </div>
+                  ))}
                 </div>
               </div>
-              <div className="chip3d a"><span className="v">3 planes</span>STARTER · PRO · ELITE</div>
-              <div className="chip3d b"><span className="v">3D</span>el músculo que trabajas</div>
             </div>
           </div>
         </section>
@@ -83,7 +93,7 @@ export default async function Home() {
                 <div className="row" style={{ gap: 8, justifyContent: 'center' }}>
                   {[{ name: 'Pollo', icon: '🍗', category: 'Proteínas' }, { name: 'Arroz', icon: '🍚', category: 'Carbohidratos' }, { name: 'Aguacate', icon: '🥑', category: 'Grasas saludables' }, { name: 'Brócoli', icon: '🥦', category: 'Verduras y fibra' }].map((f) => <Food3D key={f.name} food={f} size={58} />)}
                 </div>
-                <h3>Plan alimenticio</h3><p className="small muted">Cada comida con sus alimentos, cantidades, calorías y macros. Incluido en PRO y ELITE.</p>
+                <h3>Plan alimenticio</h3><p className="small muted">Cada comida con sus alimentos, cantidades, calorías y macros. Incluido en todos los planes.</p>
               </div>
               <div className="glass feature"><span className="ico">✓</span><h3>Rutina de tu coach</h3><p className="small muted">Series, repeticiones, peso sugerido y descanso de cada ejercicio, día por día, con indicaciones para cuidar tu postura.</p></div>
             </div>
@@ -100,7 +110,7 @@ export default async function Home() {
               <p className="muted">Detrás de FITGENIX hay una persona real. Yo armo tu rutina y tu plan alimenticio a tu medida, reviso tu avance y ajusto el plan contigo cuando lo necesitas.</p>
               <ul className="coach-points">
                 <li>Rutina personalizada día por día, con series, repeticiones y descanso.</li>
-                <li>Plan alimenticio con cantidades y macros (planes PRO y ELITE).</li>
+                <li>Plan alimenticio con cantidades y macros, en todos los planes.</li>
                 <li>Cada ejercicio te muestra en 3D el músculo que trabajas.</li>
               </ul>
               <div className="row">

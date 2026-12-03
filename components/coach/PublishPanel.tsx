@@ -21,7 +21,7 @@ export function PublishPanel({ clientId, hasMeal, hasRoutine }: { clientId: stri
         {pending ? 'PUBLICANDO…' : 'PUBLICAR Y ENVIAR PLAN AL CLIENTE'}
       </button>
       {msg && <p className={`alert ${msg.kind}`} role="status">{msg.text}</p>}
-      <p className="tiny muted">Tu cliente lo ve en su app y recibe un aviso. Si vuelves a publicar después de editar, se le avisa que su plan se actualizó. El plan alimenticio lo ven los planes PRO y ELITE; la rutina, todos los planes.</p>
+      <p className="tiny muted">Tu cliente lo ve en su app y recibe un aviso. Si vuelves a publicar después de editar, se le avisa que su plan se actualizó. El plan alimenticio y la rutina se ven en todos los planes.</p>
     </div>
   );
 }
