@@ -1,5 +1,6 @@
 'use server';
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
 import { requireAdmin } from '@/lib/auth';
 import { getStripe } from '@/lib/stripe';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -7,7 +8,9 @@ import { syncPlanToStripe, syncPortalConfiguration } from '@/lib/billing/catalog
 import { cleanPlanInput } from '@/lib/billing/logic';
 import { FEATURE_KEYS } from '@/lib/billing/plans';
 import { syncSubscription } from '@/lib/billing/sync';
-import { notify } from '@/lib/notify';
+import { notify, sendEmail } from '@/lib/notify';
+import { SITE_URL } from '@/lib/supabase/env';
+import { cleanNewClient } from '@/lib/validate';
 import { date as fmtDate, money } from '@/lib/billing/format';
 import { paymentsMode } from '@/lib/billing/mode';
 import type { Plan } from '@/lib/types';
@@ -346,4 +349,61 @@ export async function deleteExercise(exerciseId: string, _: FormState): Promise<
   } catch (e) {
     return { error: msg(e) };
   }
+}
+
+// ---------------- Alta de clientes por el coach ----------------
+
+export type AddClientState = (NonNullable<FormState> & { clientId?: string; link?: string; emailed?: boolean; name?: string }) | null;
+
+/**
+ * El coach da de alta a un cliente: se crea su cuenta (rol member) y un enlace de invitación de un solo uso
+ * para que elija su contraseña. El enlace se envía por correo si hay proveedor configurado y además se le
+ * muestra al coach para que lo mande por WhatsApp o mensaje. No activa ninguna membresía.
+ */
+export async function addClient(_: AddClientState, form: FormData): Promise<AddClientState> {
+  const { user } = await requireAdmin();
+  let input;
+  try {
+    input = cleanNewClient(Object.fromEntries(form));
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : 'Datos inválidos.' };
+  }
+  const db = createAdminClient();
+  const { data: existing } = await db.from('profiles').select('id, role').eq('email', input.email).maybeSingle();
+  if (existing) {
+    return existing.role === 'member'
+      ? { error: 'Ese correo ya tiene cuenta de cliente. Búscalo en la lista para abrir su ficha.', clientId: existing.id }
+      : { error: 'Ese correo pertenece a una cuenta de administrador.' };
+  }
+
+  const { data, error } = await db.auth.admin.generateLink({
+    type: 'invite',
+    email: input.email,
+    options: { data: { first_name: input.first_name, last_name: input.last_name } },
+  });
+  if (error || !data?.user || !data.properties?.hashed_token) {
+    const taken = error && ((error as { code?: string }).code === 'email_exists' || /already been registered/i.test(error.message));
+    return { error: taken ? 'Ese correo ya tiene una cuenta. Búscalo en la lista de clientes.' : msg(error ?? new Error('Supabase no devolvió el enlace.')) };
+  }
+
+  // El enlace apunta a este mismo sitio (el dominio desde el que el coach trabaja), no a una URL fija.
+  const origin = (await headers()).get('origin');
+  const base = origin && /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(origin) ? origin : SITE_URL;
+  const link = `${base}/auth/callback?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=invite`;
+
+  await audit(user.id, 'member.invite', data.user.id, { email: input.email });
+  const emailed = await sendEmail(
+    input.email,
+    'Te invitaron a FITGENIX',
+    `Hola ${input.first_name},\n\nTu coach te creó una cuenta en FITGENIX. Abre este enlace para elegir tu contraseña (vale 24 horas y se usa una sola vez):\n\n${link}\n\nDespués entra con tu correo ${input.email} en ${base}/login\n\n— FITGENIX`,
+  );
+  revalidatePath('/admin');
+  return {
+    ok: true,
+    clientId: data.user.id,
+    link,
+    emailed,
+    name: `${input.first_name} ${input.last_name}`.trim(),
+    message: emailed ? 'Cliente creado. Le enviamos la invitación por correo.' : 'Cliente creado. Mándale el enlace para que elija su contraseña.',
+  };
 }

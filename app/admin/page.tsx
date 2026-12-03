@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AddClientForm } from '@/components/admin/AddClientForm';
 import { requireAdmin } from '@/lib/auth';
 import { date, money, statusLabel } from '@/lib/billing/format';
 import { revenue } from '@/lib/billing/logic';
@@ -83,6 +84,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   return (
     <div className="stack">
       <div className="pagehead"><div><p className="eyebrow">Mes en curso</p><h1>SUBSCRIPTION MANAGEMENT</h1></div></div>
+      <div className="row"><AddClientForm /></div>
       {mErr && <p className="alert bad">No se pudieron calcular las métricas.</p>}
       <div className="grid g4">
         {stats.map(([l, v, sub]) => (
@@ -101,7 +103,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         <div className="tabs" role="tablist">
           {filters.map(([k, l]) => <Link key={k} role="tab" aria-selected={status === k} className="tab" href={qs({ status: k, page: '1' })}>{l}</Link>)}
         </div>
-        {list.length === 0 ? <div className="empty">Ningún cliente coincide.</div> : (
+        {list.length === 0 ? <div className="empty">{needle || status !== 'all' ? 'Ningún cliente coincide.' : 'Todavía no tienes clientes. Usa "+ Agregar cliente" o comparte tu página de registro.'}</div> : (
           <div className="table-wrap">
             <table className="t">
               <thead><tr><th>Cliente</th><th>Membresía</th><th>Estado</th><th>Renovación / vence</th><th className="r">Precio</th></tr></thead>
