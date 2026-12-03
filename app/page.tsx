@@ -18,6 +18,7 @@ export default async function Home() {
         <div className="container">
           <Brand sub="" />
           <nav className="row" style={{ gap: 8, flexWrap: 'nowrap' }}>
+            <Link href="#coach" className="btn ghost sm hide-sm">Tu coach</Link>
             <Link href="#pricing" className="btn ghost sm hide-sm">Planes</Link>
             {user ? <Link href={homeFor(profile)} className="btn primary sm">Mi cuenta</Link>
               : <><Link href="/login" className="btn ghost sm">Entrar</Link><Link href="/registro" className="btn primary sm">Crear cuenta</Link></>}
@@ -85,6 +86,30 @@ export default async function Home() {
                 <h3>Plan alimenticio</h3><p className="small muted">Cada comida con sus alimentos, cantidades, calorías y macros. Incluido en PRO y ELITE.</p>
               </div>
               <div className="glass feature"><span className="ico">✓</span><h3>Rutina de tu coach</h3><p className="small muted">Series, repeticiones, peso sugerido y descanso de cada ejercicio, día por día, con indicaciones para cuidar tu postura.</p></div>
+            </div>
+          </div>
+        </section>
+        <section id="coach" className="section">
+          <div className="container coach-split">
+            <div className="coach-photo">
+              <img src="/brand/coach-victor-esparza.webp" alt="Victor Esparza, coach de FITGENIX, entrenando con mancuernas" width={900} height={1600} loading="lazy" decoding="async" />
+            </div>
+            <div className="stack" style={{ gap: 14 }}>
+              <p className="eyebrow">Conoce a tu coach</p>
+              <h2>Victor <span className="lime-text">Esparza</span></h2>
+              <p className="muted">Detrás de FITGENIX hay una persona real. Yo armo tu rutina y tu plan alimenticio a tu medida, reviso tu avance y ajusto el plan contigo cuando lo necesitas.</p>
+              <ul className="coach-points">
+                <li>Rutina personalizada día por día, con series, repeticiones y descanso.</li>
+                <li>Plan alimenticio con cantidades y macros (planes PRO y ELITE).</li>
+                <li>Cada ejercicio te muestra en 3D el músculo que trabajas.</li>
+              </ul>
+              <div className="row">
+                <Link href="#pricing" className="btn primary">EMPIEZA CON TU COACH</Link>
+                <a href="https://www.instagram.com/victoresparzardz/" className="btn ig-link" target="_blank" rel="noopener noreferrer" aria-label="Ver el perfil de Instagram de Victor Esparza (@victoresparzardz)">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>
+                  @victoresparzardz
+                </a>
+              </div>
             </div>
           </div>
         </section>

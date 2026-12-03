@@ -323,3 +323,17 @@ table.t tfoot td { font-weight: 800; color: var(--lime-hi); border-top: 1px soli
 .subnav a { padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--glass-line); background: var(--glass); }
 .subnav a:hover { color: var(--fg); }
 .subnav a[aria-current="page"] { color: var(--lime-ink); background: var(--lime-grad); border-color: transparent; }
+
+/* Conoce a tu coach */
+.coach-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
+.coach-photo { position: relative; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px -30px rgba(198, 255, 26, .25); aspect-ratio: 4 / 5; max-height: 640px; }
+.coach-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block; }
+.coach-points { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 10px; }
+.coach-points li { position: relative; padding-left: 26px; }
+.coach-points li::before { content: "✓"; position: absolute; left: 0; color: var(--lime); font-weight: 800; }
+@media (max-width: 760px) {
+  .coach-split { grid-template-columns: 1fr; gap: 24px; }
+  .coach-photo { max-width: 420px; margin: 0 auto; width: 100%; }
+}
+.ig-link { display: inline-flex; align-items: center; gap: 8px; }
+.ig-link svg { color: var(--lime); }
