@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Brand } from '@/components/Brand';
 import { Footer } from '@/components/Footer';
 import { paymentsMode } from '@/lib/billing/mode';
+import { LEGAL_PAGES_PUBLIC } from '@/lib/legal';
 
 // PLANTILLAS. Todo lo marcado como <P> debe completarlo FITGENIX y revisarlo un abogado antes de vender en producción.
 function P({ children }: { children: React.ReactNode }) {
@@ -121,13 +122,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ doc: string }> }) {
   const { doc } = await params;
+  if (!LEGAL_PAGES_PUBLIC) return { title: 'Página no encontrada', robots: { index: false } };
   return { title: DOCS[doc]?.title ?? 'Legal' };
 }
 
 export default async function LegalPage({ params }: { params: Promise<{ doc: string }> }) {
   const { doc } = await params;
   const d = DOCS[doc];
-  if (!d) notFound();
+  if (!d || !LEGAL_PAGES_PUBLIC) notFound();
   return (
     <>
       <header className="topnav"><div className="container"><Brand /><Link href="/#pricing" className="btn ghost sm">Planes</Link></div></header>
