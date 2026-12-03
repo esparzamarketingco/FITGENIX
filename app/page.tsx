@@ -77,23 +77,18 @@ export default async function Home() {
         </section>
         <section id="ejercicios" className="section">
           <div className="container stack" style={{ gap: 24 }}>
-            <div style={{ maxWidth: 640 }}>
-              <p className="eyebrow">Incluido en todos los planes</p>
-              <h2>Mira el músculo que trabajas, <span className="lime-text">en 3D</span></h2>
-              <p className="muted">Tu coach arma tu rutina y tu plan alimenticio. En cada ejercicio ves, de frente y de espalda, el músculo que se trabaja; en cada comida, los alimentos y sus cantidades.</p>
-            </div>
             <div className="feature-grid">
               <div className="glass feature">
                 <div className="row" style={{ gap: 8, justifyContent: 'center' }}>
                   <Muscle3D group="pecho" size={120} /><Muscle3D group="espalda" size={120} />
                 </div>
-                <h3>Músculo en 3D</h3><p className="small muted">Pecho, espalda, hombros, brazos, piernas, glúteos y core: se ilumina el que trabaja cada ejercicio.</p>
+                <h3>Plan de ejercicios</h3><p className="small muted">Pecho, espalda, hombros, brazos, piernas, glúteos y core: se ilumina el que trabaja cada ejercicio.</p>
               </div>
               <div className="glass feature">
                 <div className="row" style={{ gap: 8, justifyContent: 'center' }}>
                   {[{ name: 'Pollo', icon: '🍗', category: 'Proteínas' }, { name: 'Arroz', icon: '🍚', category: 'Carbohidratos' }, { name: 'Aguacate', icon: '🥑', category: 'Grasas saludables' }, { name: 'Brócoli', icon: '🥦', category: 'Verduras y fibra' }].map((f) => <Food3D key={f.name} food={f} size={58} />)}
                 </div>
-                <h3>Plan alimenticio</h3><p className="small muted">Cada comida con sus alimentos, cantidades, calorías y macros. Incluido en todos los planes.</p>
+                <h3>Plan alimenticio</h3><p className="small muted">Cada comida con sus alimentos, cantidades, calorías y macros.</p>
               </div>
               <div className="glass feature"><span className="ico">✓</span><h3>Rutina de tu coach</h3><p className="small muted">Series, repeticiones, peso sugerido y descanso de cada ejercicio, día por día, con indicaciones para cuidar tu postura.</p></div>
             </div>
