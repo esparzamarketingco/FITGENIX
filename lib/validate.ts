@@ -92,3 +92,17 @@ export function cleanFood(raw: Record<string, unknown>): FoodInput {
   const unit_label = unit_grams ? str(raw.unit_label, 30) || 'pieza' : null;
   return { name, category, kcal, protein, carbs, fat, fiber, unit_grams, unit_label };
 }
+
+export type NewClientInput = { first_name: string; last_name: string; email: string };
+
+/** Cliente que el coach da de alta desde Admin › Clientes. */
+export function cleanNewClient(raw: Record<string, unknown>): NewClientInput {
+  const name = (v: unknown) => str(v, 200).replace(/\s+/g, ' ');
+  const first_name = name(raw.first_name);
+  const last_name = name(raw.last_name);
+  if (first_name.length < 1 || first_name.length > 60) throw new Error('Escribe el nombre del cliente (máximo 60 caracteres).');
+  if (last_name.length > 60) throw new Error('El apellido admite máximo 60 caracteres.');
+  const email = str(raw.email, 320).toLowerCase();
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new Error('Escribe un correo válido.');
+  return { first_name, last_name, email };
+}

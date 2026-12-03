@@ -23,3 +23,18 @@ test('ejercicios: rechaza datos inválidos', () => {
   assert.throws(() => cleanExerciseInput({ ...base, name: 'x' }), /nombre/);
   assert.throws(() => cleanExerciseInput({ ...base, position: '1.5' }), /orden/);
 });
+
+import { cleanNewClient } from '../lib/validate.ts';
+
+test('alta de cliente: limpia nombre y correo', () => {
+  const r = cleanNewClient({ first_name: '  Ana   María ', last_name: ' López ', email: '  Ana@Example.COM ' });
+  assert.deepEqual(r, { first_name: 'Ana María', last_name: 'López', email: 'ana@example.com' });
+  assert.equal(cleanNewClient({ first_name: 'Ana', email: 'a@b.co' }).last_name, '');
+});
+
+test('alta de cliente: rechaza datos inválidos', () => {
+  assert.throws(() => cleanNewClient({ first_name: '', email: 'a@b.co' }), /nombre/);
+  assert.throws(() => cleanNewClient({ first_name: 'Ana', email: 'sin-arroba' }), /correo/);
+  assert.throws(() => cleanNewClient({ first_name: 'Ana', email: 'a b@c.com' }), /correo/);
+  assert.throws(() => cleanNewClient({ first_name: 'x'.repeat(61), email: 'a@b.co' }), /nombre/);
+});

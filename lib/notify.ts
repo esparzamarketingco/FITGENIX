@@ -46,7 +46,7 @@ export async function notify(db: SupabaseClient, userId: string, kind: NoticeKin
 }
 
 /** Envío por Resend (https://resend.com). Sin RESEND_API_KEY/EMAIL_FROM no se envían correos, solo avisos en la app. */
-async function sendEmail(to: string, subject: string, text: string) {
+export async function sendEmail(to: string, subject: string, text: string) {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!key || !from) return false;
