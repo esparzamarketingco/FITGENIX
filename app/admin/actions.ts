@@ -1,6 +1,7 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
+import { unstable_rethrow } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
 import { getStripe } from '@/lib/stripe';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -360,7 +361,20 @@ export type AddClientState = (NonNullable<FormState> & { clientId?: string; link
  * para que elija su contraseña. El enlace se envía por correo si hay proveedor configurado y además se le
  * muestra al coach para que lo mande por WhatsApp o mensaje. No activa ninguna membresía.
  */
-export async function addClient(_: AddClientState, form: FormData): Promise<AddClientState> {
+export async function addClient(state: AddClientState, form: FormData): Promise<AddClientState> {
+  try {
+    return await createClientAccount(state, form);
+  } catch (e) {
+    unstable_rethrow(e); // deja pasar las redirecciones de requireAdmin()
+    const m = e instanceof Error ? e.message : String(e);
+    if (/SUPABASE_SERVICE_ROLE_KEY/.test(m)) {
+      return { error: 'Falta configurar la llave SUPABASE_SERVICE_ROLE_KEY en Vercel (Settings › Environment Variables). Agrégala, vuelve a publicar el sitio e inténtalo de nuevo.' };
+    }
+    return { error: msg(e) };
+  }
+}
+
+async function createClientAccount(_: AddClientState, form: FormData): Promise<AddClientState> {
   const { user } = await requireAdmin();
   let input;
   try {
