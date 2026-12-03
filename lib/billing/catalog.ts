@@ -3,6 +3,7 @@ import type Stripe from 'stripe';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SITE_URL } from '../supabase/env';
 import type { Plan } from '../types';
+import { LEGAL_PAGES_PUBLIC } from '@/lib/legal';
 
 const lookupKey = (planId: string) => `fitgenix_${planId}_monthly`;
 
@@ -73,7 +74,7 @@ export async function syncPortalConfiguration(db: SupabaseClient, stripe: Stripe
   const params: Stripe.BillingPortal.ConfigurationCreateParams = {
     business_profile: {
       headline: 'FITGENIX: administra tu membresía',
-      ...(https ? { privacy_policy_url: `${SITE_URL}/legal/privacy`, terms_of_service_url: `${SITE_URL}/legal/terms` } : {}),
+      ...(https && LEGAL_PAGES_PUBLIC ? { privacy_policy_url: `${SITE_URL}/legal/privacy`, terms_of_service_url: `${SITE_URL}/legal/terms` } : {}),
     },
     ...(https ? { default_return_url: `${SITE_URL}/dashboard/membership` } : {}),
     features: {

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useActionState } from 'react';
 import { FormMessage, SubmitButton, type FormState } from '@/components/ui';
 import { requestReset, signIn, signUp, updatePassword } from './actions';
+import { LEGAL_PAGES_PUBLIC } from '@/lib/legal';
 
 export function LoginForm({ next }: { next?: string }) {
   const [state, action] = useActionState<FormState, FormData>(signIn, null);
@@ -36,7 +37,7 @@ export function RegisterForm({ next }: { next?: string }) {
       <label className="field">Confirmar contraseña<input className="input" name="confirm" type="password" autoComplete="new-password" minLength={8} required /></label>
       <FormMessage state={state} />
       <SubmitButton className="btn primary block" pendingText="Creando cuenta…">Crear cuenta</SubmitButton>
-      <p className="small muted">Al crear tu cuenta aceptas los <Link href="/legal/terms" className="lime-text">Términos</Link> y la <Link href="/legal/privacy" className="lime-text">Política de privacidad</Link>.</p>
+      {LEGAL_PAGES_PUBLIC && <p className="small muted">Al crear tu cuenta aceptas los <Link href="/legal/terms" className="lime-text">Términos</Link> y la <Link href="/legal/privacy" className="lime-text">Política de privacidad</Link>.</p>}
       <p className="small">¿Ya tienes cuenta? <Link href={next ? `/login?next=${encodeURIComponent(next)}` : '/login'} className="lime-text" style={{ fontWeight: 700 }}>Inicia sesión</Link></p>
     </form>
   );
