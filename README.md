@@ -77,6 +77,16 @@ Plan, precio, estado, inicio, próxima renovación, tarjeta (marca y últimos 4)
 
 MRR, ingresos del mes (bruto, reembolsos, comisiones de Stripe y neto, a partir de los cargos reales y su *balance transaction*), suscripciones activas y canceladas, nuevos clientes, pagos exitosos y fallidos, clientes con pagos pendientes. Búsqueda paginada de clientes; ficha con membresía, pagos, facturas e historial; cambio de plan con prorrateo, cancelación (al final del ciclo o inmediata), suspensión del acceso. Todas las acciones exigen un motivo y quedan en `admin_audit_log` (Admin › Registro), junto con los webhooks que fallaron.
 
+## Progreso del cliente (`/dashboard/progreso`)
+
+Pestaña **Progreso** en el menú del cliente:
+
+- **Peso y medidas** (libras y pulgadas): peso, cintura, cadera, pecho, brazo y muslo, un registro por día (guardar otra vez el mismo día lo corrige). Gráfica con el cambio desde el primer registro e historial. Función `progress` (todos los planes).
+- **Fotos de progreso**: frente, lado y espalda; comparar "antes y después" por fecha. Se reducen en el teléfono (1600 px, JPG) y se guardan en el bucket **privado** `progress-photos`, en la carpeta del cliente; se ven con enlaces firmados de 1 hora. Solo el cliente y el coach pueden verlas. Función `progress_photos` (PRO y ELITE).
+- **Entrenamientos completados**: botón **Marcar como hecho** en cada día de la Rutina (con la fecha del teléfono; tocar otra vez lo desmarca). Progreso muestra la semana actual contra los días de la rutina, la racha y las últimas 8 semanas. Función `workouts`.
+
+El coach ve todo en **Admin › Clientes › Progreso** (solo lectura). Las reglas están en la base de datos (RLS en `body_logs`, `progress_photos`, `workout_logs` y `storage.objects`): cada cliente escribe solo lo suyo y solo si su plan incluye la función. Si la membresía vence, el historial y las fotos se conservan y se pueden ver y borrar.
+
 ## Avisos y correos
 
 Se crean avisos en la app (una sola vez por evento) para: suscripción confirmada, pago confirmado, renovación próxima (`invoice.upcoming`), pago fallido, tarjeta actualizada, cancelación programada o terminada, y cambio de membresía. Si configuras `RESEND_API_KEY` y `EMAIL_FROM`, también se envían por correo. Stripe puede enviar además sus propios recibos y avisos (ver configuración).
