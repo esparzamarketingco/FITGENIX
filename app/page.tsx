@@ -127,6 +127,23 @@ export default async function Home() {
               <p className="muted">{manual ? 'Precios en dólares estadounidenses. Pagas mes a mes por Zelle.' : 'Precios en dólares estadounidenses. Los impuestos se calculan en el pago según tu dirección.'}</p>
             </div>
             <PricingCards plans={plans} signedIn={!!user} currentPlan={membership?.has_access ? membership.plan_id : null} manual={manual} />
+            {manual && (
+              <div className="glass pay-zelle">
+                <figure className="zelle-qr">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/zelle-qr.png" alt="Código QR de Zelle para pagar tu membresía FITGENIX" width={896} height={896} loading="lazy" decoding="async" />
+                </figure>
+                <div className="stack-sm">
+                  <p className="eyebrow">Opción de pago · Zelle</p>
+                  <h3 style={{ margin: 0 }}>Paga escaneando este código</h3>
+                  <ol className="pay-steps small muted">
+                    <li>Crea tu cuenta y elige tu plan.</li>
+                    <li>Escanea el código con la cámara de tu celular o desde Zelle en la app de tu banco y envía el monto de tu plan. En la nota del pago pon el correo de tu cuenta.</li>
+                    <li>En la app, avísanos que ya pagaste. Activamos tu membresía en cuanto confirmamos el pago.</li>
+                  </ol>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       </main>
