@@ -14,7 +14,7 @@ function safeNext(next: FormDataEntryValue | null) {
 }
 
 function translate(msg: string) {
-  if (/invalid login credentials/i.test(msg)) return 'Correo o contraseña incorrectos.';
+  if (/invalid login credentials/i.test(msg)) return 'Correo o contraseña incorrectos. Si tu coach te creó la cuenta y aún no eliges contraseña, usa "Olvidé mi contraseña".';
   if (/email not confirmed/i.test(msg)) return 'Confirma tu correo antes de iniciar sesión. Revisa tu bandeja de entrada.';
   if (/already registered|already exists/i.test(msg)) return 'Ya existe una cuenta con ese correo.';
   if (/rate limit|too many/i.test(msg)) return 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.';
@@ -53,8 +53,12 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     options: { data: { first_name, last_name }, emailRedirectTo: `${SITE_URL}/auth/callback?next=${encodeURIComponent(next)}` },
   });
   if (error) return { error: translate(error.message) };
+  // Supabase responde "ok" sin enviar correo cuando el correo ya tiene cuenta (identities vacío).
+  if (data.user && (data.user.identities?.length ?? 0) === 0) {
+    return { error: 'Ya existe una cuenta con ese correo. Inicia sesión; si no recuerdas la contraseña, o tu coach te creó la cuenta, usa "Olvidé mi contraseña".' };
+  }
   if (data.session) redirect(next);
-  return { ok: true, message: 'Cuenta creada. Te enviamos un correo para confirmar tu dirección.' };
+  return { ok: true, message: 'Cuenta creada. Te enviamos un correo para confirmar tu dirección; si no llega en unos minutos, revisa la carpeta de spam o promociones.' };
 }
 
 export async function requestReset(_: FormState, form: FormData): Promise<FormState> {

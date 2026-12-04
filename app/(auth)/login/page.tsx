@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <div className="stack">
       <div><p className="eyebrow">Bienvenido</p><h1 className="display" style={{ fontSize: 34, marginTop: 6 }}>Iniciar sesión</h1></div>
-      {sp.error && <p className="alert bad">El enlace no es válido o ya expiró. Inténtalo de nuevo.</p>}
+      {sp.error && <p className="alert bad">El enlace no es válido, ya se usó o venció. Si ya confirmaste tu correo, inicia sesión aquí; si no, pide uno nuevo en "Olvidé mi contraseña".</p>}
       <LoginForm next={sp.next} />
     </div>
   );
