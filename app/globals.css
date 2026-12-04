@@ -344,6 +344,12 @@ table.t tfoot td { font-weight: 800; color: var(--lime-hi); border-top: 1px soli
 .coach-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
 .coach-photo { position: relative; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px -30px rgba(198, 255, 26, .25); aspect-ratio: 4 / 5; max-height: 640px; }
 .coach-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block; }
+.coach-team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 4px 0; }
+.coach-team-item { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: rgba(198, 255, 26, .04); }
+.coach-team-item b { display: block; color: var(--lime); }
+.coach-team-item p { margin: 4px 0 0; }
+.coach-team-ico { font-size: 22px; line-height: 1; }
+@media (max-width: 560px) { .coach-team { grid-template-columns: 1fr; } .coach-team-item { flex-direction: row; align-items: flex-start; } }
 .coach-points { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 10px; }
 .coach-points li { position: relative; padding-left: 26px; }
 .coach-points li::before { content: "✓"; position: absolute; left: 0; color: var(--lime); font-weight: 800; }

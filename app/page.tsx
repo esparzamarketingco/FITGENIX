@@ -103,10 +103,24 @@ export default async function Home() {
             <div className="stack" style={{ gap: 14 }}>
               <p className="eyebrow">Conoce a tu coach</p>
               <h2>Victor <span className="lime-text">Esparza</span></h2>
-              <p className="muted">Detrás de FITGENIX hay una persona real. Yo armo tu rutina y tu plan alimenticio a tu medida, reviso tu avance y ajusto el plan contigo cuando lo necesitas.</p>
+              <p className="muted">Detrás de FITGENIX hay personas reales. Con la ayuda de <b className="lime-text">nutriólogos</b> y un <b className="lime-text">equipo de instructores</b>, te hacemos tu plan a tu medida: tu rutina, tu plan alimenticio y los ajustes según tu avance.</p>
+              <div className="coach-team" role="list" aria-label="Tu equipo">
+                <div className="coach-team-item" role="listitem">
+                  <span className="coach-team-ico" aria-hidden="true">🥗</span>
+                  <div><b>Nutriólogos</b><p className="small muted">Diseñan tu plan alimenticio según tu objetivo, tus gustos y tus horarios.</p></div>
+                </div>
+                <div className="coach-team-item" role="listitem">
+                  <span className="coach-team-ico" aria-hidden="true">🏋️</span>
+                  <div><b>Instructores</b><p className="small muted">Arman tu rutina según tu nivel y el equipo que tienes, cuidando tu técnica.</p></div>
+                </div>
+                <div className="coach-team-item" role="listitem">
+                  <span className="coach-team-ico" aria-hidden="true">📈</span>
+                  <div><b>Tu coach</b><p className="small muted">Revisa tu progreso y ajusta tu plan contigo cuando lo necesitas.</p></div>
+                </div>
+              </div>
               <ul className="coach-points">
                 <li>Rutina personalizada día por día, con series, repeticiones y descanso.</li>
-                <li>Plan alimenticio con cantidades y macros, en PRO y ELITE.</li>
+                <li>Plan alimenticio con cantidades y macros, en todos los planes.</li>
                 <li>Cada ejercicio te muestra en 3D el músculo que trabajas.</li>
               </ul>
               <div className="row">
