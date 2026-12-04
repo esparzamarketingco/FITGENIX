@@ -302,6 +302,12 @@ table.t tfoot td { font-weight: 800; color: var(--lime-hi); border-top: 1px soli
 @media (max-width: 640px) { .grid.g3 { grid-template-columns: minmax(0, 1fr); } }
 .glass.exercise { padding: 12px 12px 18px; gap: 12px; }
 .glass.exercise li::before { content: none; }
+.glass.pay-zelle { flex-direction: row; align-items: center; gap: 28px; padding: 24px; max-width: 760px; margin: 0 auto; width: 100%; }
+.glass.pay-zelle .zelle-qr { margin: 0; flex-shrink: 0; }
+.glass.pay-zelle .pay-steps { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: paso; }
+.glass.pay-zelle .pay-steps li { counter-increment: paso; }
+.glass.pay-zelle .pay-steps li::before { content: counter(paso) "."; color: var(--lime-hi); font-weight: 800; min-width: 14px; }
+@media (max-width: 640px) { .glass.pay-zelle { flex-direction: column; align-items: stretch; padding: 20px; gap: 18px; } }
 .exercise-name { font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
 /* Escenario 3D del músculo que se trabaja */
 .muscle-stage { position: relative; display: grid; place-items: center; padding: 14px 8px 6px; border-radius: 14px; overflow: hidden;
