@@ -89,7 +89,7 @@ export async function publishPlans(clientId: string, opts: { meal: boolean; rout
   const notes: string[] = [];
   if (!m?.has_access) notes.push(`${name} no tiene una membresía activa: lo verá en cuanto la active.`);
   else {
-    if (opts.meal && !m.features.includes('nutrition')) notes.push('Su plan actual no incluye nutrición: no verá el plan alimenticio hasta que cambie de plan.');
+    if (opts.meal && !m.features.includes('nutrition')) notes.push(`Su plan actual no incluye nutrición (es de PRO en adelante): no verá el plan alimenticio hasta que suba de plan.`);
     if (opts.routine && !m.features.includes('workouts')) notes.push('Su plan actual no incluye rutinas.');
   }
   return { ok: true, message: [`Publicado. ${name} ya lo puede ver en su app y recibió un aviso.`, ...notes].join(' ') };
