@@ -118,11 +118,6 @@ export default async function Home() {
                   <div><b>Tu coach</b><p className="small muted">Revisa tu progreso y ajusta tu plan contigo cuando lo necesitas.</p></div>
                 </div>
               </div>
-              <ul className="coach-points">
-                <li>Rutina personalizada día por día, con series, repeticiones y descanso.</li>
-                <li>Plan alimenticio con cantidades y macros, en todos los planes.</li>
-                <li>Cada ejercicio te muestra en 3D el músculo que trabajas.</li>
-              </ul>
               <div className="row">
                 <Link href="#pricing" className="btn primary">EMPIEZA CON TU COACH</Link>
                 <a href="https://www.instagram.com/victoresparzardz/" className="btn ig-link" target="_blank" rel="noopener noreferrer" aria-label="Ver el perfil de Instagram de Victor Esparza (@victoresparzardz)">
