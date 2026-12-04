@@ -84,6 +84,10 @@ async function ManualSubscribe({ plan, name, email, userId, accessEnd, currentPl
               <hr className="divider" />
               <div className="stack-sm">
                 <p className="eyebrow">Paso 1 · Envía tu pago por Zelle</p>
+                <figure className="zelle-qr">
+                  <img src="/brand/zelle-qr.png" alt="Código QR de Zelle para enviar tu pago a FITGENIX" width={896} height={896} loading="lazy" decoding="async" />
+                  <figcaption className="small muted">Escanéalo con la cámara de tu celular o desde Zelle en la app de tu banco. También puedes usar los datos de abajo.</figcaption>
+                </figure>
                 <dl className="kv">
                   {settings?.manual_payee_name && <><dt>A nombre de</dt><dd>{settings.manual_payee_name}</dd></>}
                   <dt>Correo o teléfono de Zelle</dt><dd className="mono">{settings?.manual_payee_contact}</dd>
