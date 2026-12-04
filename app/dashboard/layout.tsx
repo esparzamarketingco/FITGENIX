@@ -18,6 +18,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         { href: '/dashboard', label: 'Inicio', icon: '◆', exact: true },
         { href: '/dashboard/entrenamiento', label: 'Rutina', icon: '▲' },
         { href: '/dashboard/nutricion', label: 'Nutrición', icon: '✦' },
+        { href: '/dashboard/progreso', label: 'Progreso', icon: '◎' },
         { href: '/dashboard/ejercicios', label: 'Ejercicios', icon: '✚' },
         { href: '/dashboard/membership', label: 'MY MEMBERSHIP', icon: '★' },
         { href: '/dashboard/notifications', label: 'Avisos', icon: '●', badge: count ?? 0 },

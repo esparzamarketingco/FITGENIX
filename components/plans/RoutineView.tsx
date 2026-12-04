@@ -3,18 +3,37 @@ import { useState } from 'react';
 import type { RoutineFull } from '@/lib/plans';
 import { LEVEL_LABEL, muscleLabel } from '@/lib/types';
 import { Muscle3D } from './Muscle3D';
+import { DoneButton } from '@/components/progress/DoneButton';
+import { useToday } from '@/components/progress/useToday';
+import { weeklyCounts, type WorkoutLog } from '@/lib/progress';
 
-export function RoutineView({ routine }: { routine: RoutineFull }) {
+type Logs = Pick<WorkoutLog, 'done_on' | 'day_number'>[];
+
+/** tracking: solo en la vista del cliente, para marcar días como hechos. */
+export function RoutineView({ routine, tracking }: { routine: RoutineFull; tracking?: { logs: Logs } }) {
   const [active, setActive] = useState(0);
+  const [logs, setLogs] = useState<Logs>(tracking?.logs ?? []);
+  const today = useToday();
+  const week = today ? weeklyCounts(logs, today, 1)[0].count : 0;
+  function onDone(doneOn: string, done: boolean, dayNumber: number) {
+    setLogs((prev) => done ? [...prev, { done_on: doneOn, day_number: dayNumber }]
+      : prev.filter((l) => !(l.done_on === doneOn && l.day_number === dayNumber)));
+  }
   const day = routine.days[active];
   if (!routine.days.length) return <div className="empty">Esta rutina aún no tiene días.</div>;
   return (
     <div className="stack">
+      {tracking && today && (
+        <div className="row between card" style={{ padding: '12px 16px' }}>
+          <span className="small">Esta semana llevas <b className="mono" style={{ color: 'var(--lime-hi)' }}>{week} de {routine.days_per_week}</b> entrenamientos</span>
+          <a href="/dashboard/progreso" className="small lime-text">Ver mi progreso →</a>
+        </div>
+      )}
       {routine.notes && <p className="alert info small" style={{ whiteSpace: 'pre-wrap' }}>{routine.notes}</p>}
       <div className="tabs" role="tablist" aria-label="Días">
         {routine.days.map((d, i) => (
           <button key={d.id} role="tab" aria-selected={i === active} className="tab" onClick={() => setActive(i)}>
-            Día {d.day_number}{d.name ? ` · ${d.name}` : ''}
+            {tracking && today && logs.some((l) => l.done_on === today && l.day_number === d.day_number) ? '✓ ' : ''}Día {d.day_number}{d.name ? ` · ${d.name}` : ''}
           </button>
         ))}
       </div>
@@ -58,6 +77,7 @@ export function RoutineView({ routine }: { routine: RoutineFull }) {
               <b>Cardio:</b> {c.cardio_type} · {c.duration_min} min · intensidad {c.intensity.toLowerCase()}{c.comment ? ` · ${c.comment}` : ''}
             </div>
           ))}
+          {tracking && <DoneButton day={day} logs={logs} today={today} onChange={(d, done) => onDone(d, done, day.day_number)} />}
         </div>
       )}
     </div>

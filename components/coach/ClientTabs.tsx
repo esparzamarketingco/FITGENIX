@@ -10,6 +10,7 @@ export function ClientTabs({ id }: { id: string }) {
     { href: `${base}/nutricion`, label: 'Plan alimenticio' },
     { href: `${base}/rutina`, label: 'Rutina' },
     { href: `${base}/publicar`, label: 'Vista previa y publicar' },
+    { href: `${base}/progreso`, label: 'Progreso' },
   ];
   return (
     <nav className="subnav" aria-label="Secciones del cliente">
