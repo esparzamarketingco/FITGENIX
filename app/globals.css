@@ -288,7 +288,7 @@ table.t tfoot td { font-weight: 800; color: var(--lime-hi); border-top: 1px soli
 .legal p, .legal li { color: var(--fg-soft); margin: 0 0 10px; }
 .placeholder { background: rgba(232, 176, 74, .14); color: var(--warn); border-radius: 4px; padding: 0 4px; font-weight: 700; }
 .footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13px; color: var(--muted); }
-.footer .container { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
+.footer .container { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
 @media (max-width: 520px) { .hide-sm { display: none !important; } }
 .section[id] { scroll-margin-top: 72px; }
 
@@ -356,6 +356,8 @@ table.t tfoot td { font-weight: 800; color: var(--lime-hi); border-top: 1px soli
 }
 .ig-link { display: inline-flex; align-items: center; gap: 8px; }
 .ig-link svg { color: var(--lime); }
+.footer-ig { color: var(--fg-soft); text-decoration: none; font-weight: 600; }
+.footer-ig:hover { color: var(--lime); }
 
 /* ===== Progreso ===== */
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
