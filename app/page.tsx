@@ -7,6 +7,7 @@ import { Muscle3D } from '@/components/plans/Muscle3D';
 import { getMembership, getSession, homeFor } from '@/lib/auth';
 import { getPublicPlans } from '@/lib/plans-public';
 import { paymentsMode } from '@/lib/billing/mode';
+import { IG_FITGENIX, IgIcon } from '@/components/Instagram';
 
 // Ejemplo ilustrativo de la rutina que ve el cliente en su app (solo para la portada).
 const DEMO_DAYS = ['Día 1 · Pecho', 'Día 2', 'Día 3', 'Día 4'];
@@ -121,8 +122,12 @@ export default async function Home() {
               <div className="row">
                 <Link href="#pricing" className="btn primary">EMPIEZA CON TU COACH</Link>
                 <a href="https://www.instagram.com/victoresparzardz/" className="btn ig-link" target="_blank" rel="noopener noreferrer" aria-label="Ver el perfil de Instagram de Victor Esparza (@victoresparzardz)">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>
+                  <IgIcon />
                   @victoresparzardz
+                </a>
+                <a href={IG_FITGENIX.url} className="btn ig-link" target="_blank" rel="noopener noreferrer" aria-label="Ver el perfil de Instagram de FITGENIX (@fitgenixfitness)">
+                  <IgIcon />
+                  @{IG_FITGENIX.handle}
                 </a>
               </div>
             </div>
