@@ -105,7 +105,7 @@ export default async function Home() {
               <p className="muted">Detrás de FITGENIX hay una persona real. Yo armo tu rutina y tu plan alimenticio a tu medida, reviso tu avance y ajusto el plan contigo cuando lo necesitas.</p>
               <ul className="coach-points">
                 <li>Rutina personalizada día por día, con series, repeticiones y descanso.</li>
-                <li>Plan alimenticio con cantidades y macros, en todos los planes.</li>
+                <li>Plan alimenticio con cantidades y macros, en PRO y ELITE.</li>
                 <li>Cada ejercicio te muestra en 3D el músculo que trabajas.</li>
               </ul>
               <div className="row">

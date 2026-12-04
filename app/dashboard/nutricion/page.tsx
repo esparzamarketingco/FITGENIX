@@ -15,7 +15,7 @@ export default async function MyNutrition() {
       <div className="stack">
         <div className="pagehead"><div><p className="eyebrow">Mi Nutrición</p><h1>Plan alimenticio</h1></div></div>
         <div className="card lime stack">
-          <p>Tu plan alimenticio personalizado, con las cantidades y macros de cada comida, está incluido en todos los planes. Actívalo con tu membresía.</p>
+          <p>Tu plan alimenticio personalizado, con las cantidades y macros de cada comida, está incluido en los planes PRO y ELITE. Actívalo o cambia de plan desde tu membresía.</p>
           <div className="row"><Link href="/dashboard/membership" className="btn primary">MY MEMBERSHIP</Link></div>
         </div>
       </div>
