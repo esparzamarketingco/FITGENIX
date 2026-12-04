@@ -8,14 +8,13 @@ import { getMembership, getSession, homeFor } from '@/lib/auth';
 import { getPublicPlans } from '@/lib/plans-public';
 import { paymentsMode } from '@/lib/billing/mode';
 
-// Ejemplo ilustrativo del plan alimenticio que ve el cliente en su app (solo para la portada).
-const DEMO_MEALS = [
-  { name: 'Desayuno', time: '7:30', kcal: 550, detail: '3 huevos · 60 g de avena · 1 plátano',
-    foods: [{ name: 'Huevo', icon: '🥚', category: 'Proteínas' }, { name: 'Avena', icon: '🥣', category: 'Carbohidratos' }, { name: 'Plátano', icon: '🍌', category: 'Frutas' }] },
-  { name: 'Comida', time: '14:00', kcal: 650, detail: '180 g de pollo · 150 g de arroz · brócoli · ½ aguacate',
-    foods: [{ name: 'Pollo', icon: '🍗', category: 'Proteínas' }, { name: 'Arroz', icon: '🍚', category: 'Carbohidratos' }, { name: 'Brócoli', icon: '🥦', category: 'Verduras y fibra' }, { name: 'Aguacate', icon: '🥑', category: 'Grasas saludables' }] },
-  { name: 'Cena', time: '20:00', kcal: 500, detail: '150 g de salmón · 200 g de camote · ensalada',
-    foods: [{ name: 'Salmón', icon: '🐟', category: 'Proteínas' }, { name: 'Camote', icon: '🍠', category: 'Carbohidratos' }, { name: 'Lechuga', icon: '🥬', category: 'Verduras y fibra' }] },
+// Ejemplo ilustrativo de la rutina que ve el cliente en su app (solo para la portada).
+const DEMO_DAYS = ['Día 1 · Pecho', 'Día 2', 'Día 3', 'Día 4'];
+const DEMO_EXERCISES = [
+  { name: 'Press de banca', group: 'pecho', label: 'Pecho', sets: 4, reps: '8-10', rest: '90 s' },
+  { name: 'Press inclinado con mancuernas', group: 'pecho', label: 'Pecho', sets: 3, reps: '10-12', rest: '75 s' },
+  { name: 'Elevaciones laterales', group: 'hombros', label: 'Hombros', sets: 3, reps: '12-15', rest: '60 s' },
+  { name: 'Extensión de tríceps en polea', group: 'triceps', label: 'Tríceps', sets: 3, reps: '12', rest: '60 s' },
 ];
 
 export default async function Home() {
@@ -55,21 +54,23 @@ export default async function Home() {
               <div className="phone">
                 <div className="phone-screen">
                   <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-                    <span className="tiny muted mono">MI PLAN DE HOY</span>
-                    <span className="chip lime" style={{ height: 22, fontSize: 11 }}>1,700 kcal</span>
+                    <span className="tiny muted mono">MI RUTINA DE HOY</span>
+                    <span className="chip lime" style={{ height: 22, fontSize: 11 }}>4 ejercicios</span>
                   </div>
-                  <div className="phone-macros">
-                    <div><b className="lime-text">127 g</b><span>Proteína</span></div>
-                    <div><b>166 g</b><span>Carbos</span></div>
-                    <div><b>57 g</b><span>Grasas</span></div>
+                  <div className="phone-days">
+                    {DEMO_DAYS.map((d, i) => <span key={d} className={i === 0 ? 'on' : undefined}>{d}</span>)}
                   </div>
-                  {DEMO_MEALS.map((m) => (
-                    <div key={m.name} className="meal-mini">
-                      <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><b>{m.name}</b><span className="tiny muted mono">{m.time} · {m.kcal} kcal</span></div>
-                      <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>{m.foods.map((f) => <Food3D key={f.name} food={f} size={36} />)}</div>
-                      <div className="tiny muted">{m.detail}</div>
+                  {DEMO_EXERCISES.map((e, i) => (
+                    <div key={e.name} className="ex-mini">
+                      <span className="ex-mini-fig"><Muscle3D group={e.group} size={54} /><span className="ex-mini-num">{i + 1}</span></span>
+                      <div className="stack-sm" style={{ gap: 4, minWidth: 0 }}>
+                        <b>{e.name}</b>
+                        <span className="chip lime ex-mini-chip">{e.label}</span>
+                        <span className="tiny muted" style={{ whiteSpace: 'nowrap' }}>{e.sets} × {e.reps} · {e.rest} descanso</span>
+                      </div>
                     </div>
                   ))}
+                  <div className="alert ok small" style={{ padding: '8px 10px', fontSize: 11.5 }}><b>Cardio:</b> caminadora · 15 min · intensidad moderada</div>
                 </div>
               </div>
             </div>
